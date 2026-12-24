@@ -166,12 +166,13 @@ function bake(ms, ruin) {
   for (const [m, gs] of Object.entries(rest)) { const g = T.mergeGeometries(gs.map(q => { q.deleteAttribute('color'); return q; })); out.push({ g, m }); } return out;
 }
 const mesh = ({ g, m }) => { const q = new T.Mesh(g, material(m)), see = m !== 'steel'; if (see) q.renderOrder = isDec(m) ? 1 : 3; else q.layers.enable(1); return q; };
-function prefab(t, dmg = 0) { // dmg 0 hel, 1 skrapad, 2 svårt skadad
-  const key = t + dmg; if (cache[key]) return cache[key]; const k = new Kit(); MODEL[t](k); const out = {}, d = PARTS[t], amp = dmg * (d && d.kind === 'wheel' ? 0.006 : 0.017);
+function prefab(t, dmg = 0, tier = 0) { // dmg 0 hel, 1 skrapad, 2 svårt skadad
+  const key = t + dmg + (tier ? 'n' + tier : ''); if (cache[key]) return cache[key]; const k = new Kit(); MODEL[t](k); if (tier && MS.parts3d.trim) MS.parts3d.trim(k, t, tier); const out = {}, d = PARTS[t], amp = dmg * (d && d.kind === 'wheel' ? 0.006 : 0.017);
   const ruin = dmg && ((P, c, o, n) => { for (let i = 0; i < n; i++) { const j = (o + i) * 3, x = P[j], y = P[j + 1], z = P[j + 2], a = X.vnoise(x * 6 + 40, y * 6 + z * 3 + 40, 3) - 0.5, b = X.vnoise(x * 6 + 80, y * 6 - z * 3 + 80, 5) - 0.5, s = Math.max(0, X.vnoise(x * 4 + 9, y * 4 + z * 2 + 9, 8) - 0.38) * dmg * 0.8, q = 1 - Math.min(0.72, s); P[j] = x + a * amp * 2.4; P[j + 1] = y + b * amp * 2.4; P[j + 2] = z - Math.abs(a) * amp * 2; c[i * 3] *= q; c[i * 3 + 1] *= q; c[i * 3 + 2] *= q; } });
   for (const [n, ms] of Object.entries(k.n)) out[n] = bake(ms, ruin); return (cache[key] = out);
 }
-function make(t, dmg = 0) { const f = prefab(t, dmg), g = new T.Group(), nodes = {}; for (const [n, list] of Object.entries(f)) { const h = n ? new T.Group() : g; if (n) { nodes[n] = h; g.add(h); } for (const q of list) h.add(mesh(q)); } g.userData = { t, dmg, nodes }; pose(g, {}); return g; }
+const tier = l => l >= MS.SPEC2 ? 2 : l >= MS.SPECLV ? 1 : 0;
+function make(t, dmg = 0, lv = 0) { const f = prefab(t, dmg, tier(lv)), g = new T.Group(), nodes = {}; for (const [n, list] of Object.entries(f)) { const h = n ? new T.Group() : g; if (n) { nodes[n] = h; g.add(h); } for (const q of list) h.add(mesh(q)); } g.userData = { t, dmg, nodes }; pose(g, {}); return g; }
 const POSE = {}; // fler rörliga delar läggs till av prylar.js
 // Rörliga detaljer. o: drum, drill, fan, squash, crack (0..1), jet
 function pose(g, o) {
@@ -213,5 +214,5 @@ const SHOP = { sun: '#fff0d8', sunI: 3.4, dir: [-3, 5, 6], hemi: ['#cfd8ff', '#6
 function icon(t, paintId, px = 168) { const key = t + paintId; if (iconC[key]) return iconC[key]; if (!iconS) { iconS = new T.Scene(); iconCam = new T.PerspectiveCamera(24, 1, 0.5, 30); }
   if (paintId) paint(paintId); X.light(SHOP); X.U.en.value.set(1, 1); X.U.enC.value.set('#5fe9c0'); const g = make(t); g.rotation.set(0, -0.42, 0); iconS.add(g); const b = new T.Box3().setFromObject(g), c = b.getCenter(V3(0, 0, 0)), s = b.getSize(V3(0, 0, 0)), r = Math.max(s.x * 0.9, s.y) * 0.62 + 0.04; const D = r / Math.tan(12 * PI / 180) + 0.3; iconCam.position.set(c.x, c.y + D * 0.2, D); iconCam.lookAt(c.x, c.y, 0); const cv = X.still(iconS, iconCam, px, px, 1.15); iconS.remove(g); return (iconC[key] = cv); }
 
-MS.parts3d = { MODEL, POSE, tyre, rim, Kit, material, bake, mesh, SHOP, make, pose, driver, poseDriver, paint, skin, icon, prefab, loft, helix, PALETTE: def };
+MS.parts3d = { tier, MODEL, POSE, tyre, rim, Kit, material, bake, mesh, SHOP, make, pose, driver, poseDriver, paint, skin, icon, prefab, loft, helix, PALETTE: def };
 })(globalThis);

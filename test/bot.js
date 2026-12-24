@@ -2,7 +2,7 @@
 require('../js/data.js'); require('../js/track.js'); const MS = require('../js/sim.js');
 function drive(o, skill = 1, top = 10.5) {
   const track = o.track || MS.makeTrack(o.planet, o.seed, o.len), run = new MS.Run({ ...o, track }); let i = 0, mark = 0, markT = 0, back = 0; run.tries = 0;
-  while (!run.over && i++ < 60 * 240) {
+  while (!run.over && i++ < 60 * 340) {
     const p = run.chassis.getPosition(), v = run.chassis.getLinearVelocity(), a = run.chassis.getAngle(), inp = {};
     const look = Math.max(1.5, v.x * 0.6), sl = Math.atan2(track.hAt(p.x + look) - track.hAt(p.x), look);
     if (!run.grounded) { const tgt = Math.atan2(track.hAt(p.x + look + 1) - track.hAt(p.x + look - 1), 2), e = Math.atan2(Math.sin(a - tgt), Math.cos(a - tgt)) + run.chassis.getAngularVelocity() * 0.35; if (e > 0.18) inp.brake = true; else if (e < -0.18) inp.gas = true; }
