@@ -15,7 +15,8 @@ Vanliga skript utan byggsteg, allt i `window.MS`. Ordningen i `index.html` spela
 | `js/drive.js` | Körningen: kamera, mätare, händelser. |
 | `js/garage.js` | Verkstaden: dra, släpp, kort, låda. |
 | `js/ui.js` | Målar plåt, pedaler, energibåge och varvräknare. |
-| `js/app.js` | Sparning, skärmbyten, karta, resultat, uppdrag, inställningar, start. `Pace` håller farten uppe. |
+| `js/pace.js` | `Pace` håller farten uppe genom att ändra skärpan. `Meter` är fartmätaren och mätrapporten. |
+| `js/app.js` | Sparning, skärmbyten, karta, resultat, uppdrag, inställningar, start. |
 | `js/sound.js` | Allt ljud, gjort med Web Audio. |
 
 ## Bra att veta
@@ -26,8 +27,9 @@ Vanliga skript utan byggsteg, allt i `window.MS`. Ordningen i `index.html` spela
 - Id:n i SVG som ritas i `ui.js` delar namnrymd med knapparna. Ge dem egna namn.
 - Målet är 60 bilder/s på en vanlig mobil. Bilden får kosta runt 100 000 trianglar och 75 anrop. Använd inte three.js egna material: allt delar `X.part`, `X.flora`, `X.glow` och några till, och ljuset sätts med `X.light(tema)`.
 - Alla färger halveras (`SC`) i materialen och dubblas i sista steget. Marken skriver alfa 0 så att bara konturer, inte veck, får tusch.
-- `Pace` i `app.js` sänker upplösningen mitt i en körning om bilderna blir sena och byter grafiknivå bara mellan rundor. Slå på mätaren under Inställningar för att se vad den gör.
-- Nya världsbitar byggs lite i taget (`buildNear` och `buildFar` är generatorer). Lägg inget tungt i `update`.
+- `Pace` i `pace.js` ändrar skärpan mitt i en körning. Det är gratis: ritytorna har alltid full storlek och bara en del av dem används (`uS` i `gfx.js`). Grafiknivån byts bara mellan rundor.
+- Nya världsbitar byggs lite i taget (`buildNear` och `buildFar` är generatorer) och sparas till nästa runda. `world.idle` bygger i förväg när man står i verkstaden. Lägg inget tungt i `update`.
+- Genomskinliga lager är det dyraste som finns på en mobil. Allt damm delar på `BUDGET` i `rover3d.js`, räknat i hela skärmar.
 - `drive.js` har två världar: `bana` och `prov` (provkörning, `free: true`). En provkörning får aldrig spara eller belöna något.
 - Batteriernas ljus på bilen och mätaren får samma färg av `MS.ui.segC`.
 - Sparningen heter `junkstronaut.v1` och tvättas i `valid()`. Nya fält måste läggas till där.
