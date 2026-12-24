@@ -19,10 +19,12 @@ Allt ritas av kod. Det finns inga bildfiler från andra spel, och referensbilder
 
 ## 3. En runda
 
-1. Bygg i verkstaden (rutnät 11 × 5).
+1. Bygg i verkstaden (rutnät 11 × 5). Bygget går att flytta och spegelvända på en gång, provköra gratis på en kort bana, och varje uppgradering visar före och efter.
 2. Välj bana och kör. Gas till höger, broms till vänster, brandsläckare om du har en.
-3. Rundan slutar när rovern har stannat, hjälmen går sönder eller du når målet.
-4. Du får skrot för sträcka, ny mark, muttrar, volter och uppdrag. Uppgradera och kör igen.
+3. Rundan slutar när rovern har stannat, hjälmen går sönder eller du når målet. När batteriet är tomt låser bromsen hjulen, så att man slipper vänta på att den rullat klart.
+4. Du får skrot för sträcka, ny mark, muttrar, konster, uppdrag och medaljer. Uppgradera och kör igen.
+
+**Känsla:** volter och långa hopp ger poäng, och flera inom 6,5 sekunder blir en kombo (högst ×3). En mjuk landning ger lite extra, en krock bryter kombon. Kort slowmotion vid svåra krockar, höga hopp och målgång, och vibration. Båda går att stänga av.
 
 **Medvetna val efter klagomål på originalen:** delar går bara sönder av riktiga krockar, aldrig av gas. Allt är helt nästa runda. När energin är slut får rovern rulla klart. Inga delar är obligatoriska utom badkaret. Omstart går direkt.
 
@@ -41,11 +43,18 @@ Allt ritas av kod. Det finns inga bildfiler från andra spel, och referensbilder
 
 Varje planet har tre uppdrag. Alla tre ger en ny färg.
 
+## 5b. Att jobba mot
+
+- **Medaljer:** fart, konster och muttrar i brons, silver och guld på varje planet. Gränserna står i `js/data.js` och är satta efter testföraren.
+- **Dagens uppdrag:** tre om dagen, minst ett går att klara i en enda runda. Bonus för alla tre. Svårigheten följer hur långt man kommit.
+- **Samling:** fyra prylar högt upp längs varje bana. Fyra från samma planet ger en ny färg.
+- **Påfyllda vrak:** vrak man redan hittat fylls på varje dag med skrot, en full laddning eller en av sex hattar. Hattarna går inte att köpa.
+
 ## 6. Ekonomi
 
 - Uppgradering: `grundpris × 1,2 × 1,7^(nivå+1)`. En till av samma: `grundpris × 1,15^(antal köpta)`.
 - Batteri 8 kJ, badkar 6 kJ, +40 % per nivå.
-- `node test/econ.js 1` spelar hela spelet med en påhittad spelare. Fyra sådana klarade allt på 40–120 rundor och 58–167 minuter, med köp i 37–63 % av rundorna. Målet var ungefär var tredje runda, så det är något generösare än planerat.
+- `node test/econ.js 1` spelar hela spelet med en påhittad spelare. Fem sådana klarade allt på 60–120 rundor och 105–209 minuter, med köp i 33–53 % av rundorna. Medaljer, dagens uppdrag och samlingen är inte med i den räkningen, så en riktig spelare får lite mer.
 
 ## 7. Inte med, med flit
 
@@ -53,5 +62,6 @@ Spöken att köra mot och banbyggare.
 
 ## 8. Kvar
 
-- Prova på en riktig Android: flyt, värme, ljud och hur svårt det känns.
+- Prova igen på en riktig Android: flyt, värme, vibration och hur svårt det känns. Den första versionen hackade mycket, och renderaren är omgjord sedan dess.
+- Egen adress så att appen kan installeras, se [INSTALLERA.md](INSTALLERA.md).
 - Play Store: paketera med Capacitor. Nya personliga utvecklarkonton behöver minst 12 testare i 14 dagar.

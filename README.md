@@ -4,6 +4,7 @@ Bygg ett rymdfordon av hemskrot och kör så långt du kan på Månen, Mars och 
 
 Starta med en webbserver, till exempel `python3 -m http.server`, och öppna sidan. Inget byggsteg behövs.
 
+- [INSTALLERA.md](INSTALLERA.md) visar hur spelet hamnar på hemskärmen.
 - [SPEC.md](SPEC.md) beskriver spelet och varför det är gjort som det är.
 - [CLAUDE.md](CLAUDE.md) beskriver koden.
 
