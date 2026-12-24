@@ -39,7 +39,7 @@ const Q = {
 
   // kort med information om en del
   showCard(t, i) {
-    const S = this.S, d = PARTS[t], L = S.lvl[t] || 0, own = S.inv[t] || 0, c = $('card'); this.card = { t, i }; $('stats').hidden = true; c.hidden = false; const placed = i !== undefined && this.build[i] && this.build[i].t === t;
+    const S = this.S, d = PARTS[t], L = S.lvl[t] || 0, own = S.inv[t] || 0, c = $('card'); this.card = { t, i }; const pl = i !== undefined && this.build[i]; $('stats').hidden = true; c.hidden = false; c.classList.toggle('r', !!pl && pl.c < 4); const placed = i !== undefined && this.build[i] && this.build[i].t === t;
     let h = `<h3>${d.name}</h3><button class="x" aria-label="Stäng">✕</button><p>${d.info}</p>`; if (!d.cargo) h += `<div class="dots">${Array.from({ length: MAXLVL }, (_, k) => `<i class="${k < L ? 'on' : ''}"></i>`).join('')}<span>${L < MAXLVL ? d.up : 'Fullt uppgraderad'}</span></div>`;
     h += '<div class="acts">'; if (!d.cargo && L < MAXLVL) h += `<button class="up pl green" ${S.skrot < MS.upPrice(t, L) ? 'disabled' : ''}>Uppgradera<small>${nut} ${MS.upPrice(t, L)}</small></button>`; if (!d.one) h += `<button class="buy pl brass" ${S.skrot < MS.buyPrice(t, own) ? 'disabled' : ''}>Köp en till<small>${nut} ${MS.buyPrice(t, own)}</small></button>`;
     if (placed) { if (d.rot) h += '<button class="rot pl steelp">Vrid</button>'; h += '<button class="del pl steelp">Ta bort</button>'; } c.innerHTML = h + '</div>';

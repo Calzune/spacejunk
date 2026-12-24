@@ -71,7 +71,7 @@ const D = {
     const r = this.run; if (!r) return; const c = this.cam, w = this.world, cam = this.cam3, sh = calm ? 0 : this.shake * this.shake * 0.13, dist = VIEW / (2 * TAN) / c.z, e = Math.min(1, this.end / 2.5), or = calm ? 0 : e * e * (3 - 2 * e) * 0.42, tx = c.x + rnd(sh, -sh), ty = c.y - 0.28 / c.z + rnd(sh, -sh);
     cam.aspect = X.asp; cam.position.set(tx - Math.sin(or) * dist, ty + 1.0 + dist * 0.035, Math.cos(or) * dist); cam.lookAt(tx, ty, 0); cam.rotateZ(rnd(sh, -sh) * 0.12); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     const v = r.chassis.getLinearVelocity(), al = this.al || 0; this.rover.update(al, t, { drum: this.drum, fan: this.fan, lean: this.lean, bob: this.bob, look: this.look, v: v.x, hurt: this.hurt, gas: this.inp.gas }); r.rocks.forEach((q, i) => { const m = w.rocks[i], a = this.rover.at(q.body, al); if (Math.abs(a[0] - c.x) < 30) { m.visible = true; m.position.set(a[0], a[1], 0); m.rotation.z = a[2]; } else m.visible = false; });
-    w.update(c.x, c.y, t, r); const th = w.th; X.render(w.scene, cam, { expo: th.expo, gain: th.gain, lift: th.lift, haze: th.haze });
+    w.update(c.x, c.y, t, r); w.skyG.rotation.y = -or * 0.92; const th = w.th; X.render(w.scene, cam, { expo: th.expo, gain: th.gain, lift: th.lift, haze: th.haze });
   },
   strip() { // banan i miniatyr under varvräknaren
     const cv = $('strip2'), r = this.run, tr = r.track, k = Math.min(2, G.devicePixelRatio || 1), cw = cv.clientWidth, chh = cv.clientHeight; if (!cw) return; if (cv.width !== Math.round(cw * k)) { cv.width = Math.round(cw * k); cv.height = Math.round(chh * k); } const g = cv.getContext('2d'), w = cv.width, h = cv.height, y0 = h * 0.94, fx = m => w * 0.02 + clamp(m / tr.len, 0, 1) * w * 0.96; g.clearRect(0, 0, w, h);
