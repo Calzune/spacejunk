@@ -80,6 +80,17 @@ function shader(vs, fs, un = {}, o = {}) { const m = new T.ShaderMaterial({ vert
 const KEEP = { blending: T.CustomBlending, blendSrc: T.SrcAlphaFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: 200, blendDstAlpha: T.OneFactor };
 function glow(o) { const add = o.blending === T.AdditiveBlending, i = o.fragmentShader.lastIndexOf('}'); const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, ...(add ? { premultipliedAlpha: true } : KEEP), ...o, fragmentShader: o.fragmentShader.slice(0, i) + ` gl_FragColor.rgb *= ${SC.toFixed(1)};${add ? ' gl_FragColor.a = 0.0;' : ''} }` }); return m; }
 
+// ---------- delade punkter ----------
+// Modellerna byggs av lösa trianglar med tre egna punkter var. Här letas lika punkter upp, så att telefonen bara räknar varje punkt en gång.
+// A: [[tal, antal per punkt, finhet]]. Ger idx = trianglarnas punkter och keep = vilka punkter som ska vara kvar.
+function weld(A, n) {
+  let cap = 1; while (cap < n * 2) cap <<= 1; const tab = new Int32Array(cap).fill(-1), idx = new Uint32Array(n), keep = new Uint32Array(n), w = A.reduce((s, a) => s + a[1], 0), Q = new Int32Array(n * w); let u = 0, o = 0;
+  for (const [a, s, k = 1] of A) { for (let i = 0; i < n; i++) for (let j = 0; j < s; j++) Q[i * w + o + j] = k === 1 ? a[i * s + j] : Math.round(a[i * s + j] * k); o += s; }
+  for (let i = 0; i < n; i++) { let h = 7; const q = i * w; for (let j = 0; j < w; j++) { h = Math.imul(h ^ Q[q + j], 0x5bd1e995); h ^= h >>> 15; } let c = h & (cap - 1), e; while ((e = tab[c]) >= 0) { const p = keep[e] * w; let j = 0; while (j < w && Q[p + j] === Q[q + j]) j++; if (j === w) break; c = (c + 1) & (cap - 1); } if (e < 0) { tab[c] = e = u; keep[u++] = i; } idx[i] = e; }
+  return { idx: small(idx, u), keep: keep.subarray(0, u) };
+}
+const small = (idx, n) => n < 65536 ? Uint16Array.from(idx) : idx, take = (a, s, keep) => { const o = new a.constructor(keep.length * s); for (let i = 0; i < keep.length; i++) for (let j = 0; j < s; j++) o[i * s + j] = a[keep[i] * s + j]; return o; };
+
 // Delar, skrot och byggda saker: färg, metall, slitage och glöd ligger i hörnen, så att en hel del ritas i ett enda anrop.
 // aC färg (roten ur) och lackflagga, aM metall, grovhet, slitage, glöd, aR rost eller glödfärg och energicell.
 const PV = `attribute vec4 aC, aM, aR; uniform vec3 uPA, uPB; varying vec4 vC, vM, vR; varying vec2 vU;
@@ -168,7 +179,7 @@ const shCam = new T.OrthographicCamera(-4, 4, 4, -4, 1, 40), shMat = new T.Shade
 #endif
 }`, fragmentShader: 'void main(){ gl_FragColor = vec4(1.0); }' }), bias = new T.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1); shCam.layers.set(1);
 const X = {
-  T, U, SC, fbm, vnoise, hash, light, fog, shader, glow, groundTex, wearTex, softDot, canvasTex, NOISE, pass, imgMat, glassMat, KEEP, q: 1, level: LEVELS[1], scale: 1, ok: false, calls: 0,
+  weld, take, small, T, U, SC, fbm, vnoise, hash, light, fog, shader, glow, groundTex, wearTex, softDot, canvasTex, NOISE, pass, imgMat, glassMat, KEEP, q: 1, lugn: true, level: LEVELS[1], scale: 1, ok: false, calls: 0,
   get part() { return once('part', () => partMat()); }, skick: { value: new T.Vector4() }, slit: { value: 0 }, get partR() { return once('partR', () => partMat(this.skick, this.slit)); }, get flora() { return once('flora', floraMat); },
   init(canvas) {
     try { this.r = new T.WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' }); } catch (e) { return false; }

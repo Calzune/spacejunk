@@ -6,20 +6,22 @@ const LOW = [0.62, 0.55, 0.5], WANT = 9.5, KEY = 'junkstronaut.fart';
 
 // Skärpan kostar ingenting att ändra, så den följer farten hela tiden: ner på en tredjedels sekund, upp igen när det har gått bra en stund.
 const Pace = {
-  n: 0, late: 0, sum: 0, skip: 0, run: 0, runLate: 0, good: 0, top: 1, topT: 0, vain: 0, from: 1, base: 0, hold: 0, low: 0,
+  n: 0, late: 0, sum: 0, skip: 0, run: 0, runLate: 0, good: 0, top: 1, topT: 0, seg: 0, vain: 0, from: 1, base: 0, hold: 0, low: 0,
   set(q, k) { X.setQ(q); X.setScale(k); this.clear(); this.top = 1; if (S().q === 'auto') { S().aq = q; S().rs = k; } },
-  clear() { this.n = this.late = this.sum = this.good = this.vain = this.base = this.hold = 0; },
+  clear() { this.n = this.late = this.sum = this.good = this.seg = this.vain = this.base = this.hold = 0; },
   // Provkör grafiken och väljer nivå efter hur lång tid en bild tar på just den här telefonen.
   pick() { const m = () => X.bench(() => MS.garage.draw(0)); S().gv = 2; this.set(1, 1); MS.garage.prep(); let t = m(); if (t <= 4.5 && G.devicePixelRatio > 1.4) { this.set(2, 1); if (m() > 8.5) this.set(1, 1); } else if (t > 20) { this.set(0, 1); t = m(); if (t > WANT) this.set(0, Math.max(LOW[0], Math.sqrt(WANT / t))); } else if (t > WANT) this.set(1, Math.max(0.7, Math.sqrt(WANT / t))); },
   add(dt) {
     if (S().q !== 'auto' || dt > 0.3) { this.n = this.late = this.sum = 0; return; } if (this.skip > 0) { this.skip--; return; }
     const l = dt > 0.0205 ? 1 : 0; this.n++; this.sum += dt; this.late += l; this.run++; this.runLate += l; if (this.hold > 0) this.hold--; if (this.topT > 0 && --this.topT === 0) this.top = 1;
     if (this.n < 20) return; const avg = this.sum / this.n, late = this.late; this.n = this.late = this.sum = 0;
-    if (late < 5) { this.base = this.vain = 0; this.good = late < 2 ? this.good + 1 : 0; if (this.good >= 9 && X.scale < this.top - 0.01) { this.up = X.scale; this.good = 0; X.setScale(S().rs = Math.min(this.top, X.scale * 1.08)); } return; }
-    this.good = 0; if (this.hold) return; if (this.up) { this.top = this.up; this.topT = 1800; this.up = 0; }
+    // Många sena bilder: agera direkt. Några få, men hela tiden (runt 50 bilder per sekund): agera efter en sekund.
+    this.seg = late > 1 ? this.seg + 1 : 0; const slow = late < 5 && this.seg >= 3;
+    if (late < 5 && !slow) { if (late < 2) this.base = this.vain = 0; this.good = late < 2 ? this.good + 1 : 0; if (this.good >= 9 && X.scale < this.top - 0.01) { this.up = X.scale; this.good = 0; X.setScale(S().rs = Math.min(this.top, X.scale * 1.08)); } return; }
+    this.good = this.seg = 0; if (this.hold) return; if (this.up) { this.top = this.up; this.topT = 1800; this.up = 0; }
     // Hjälper det inte att rita färre punkter är det något annat som bromsar. Då är det bättre att behålla den skarpa bilden en stund.
     if (this.base) this.vain = avg > this.base * 0.95 ? this.vain + 1 : 0; else this.from = X.scale; this.base = avg; if (this.vain > 2) { X.setScale(S().rs = this.from); this.hold = 900; this.base = this.vain = 0; return; }
-    const k = Math.max(LOW[X.q], X.scale * (avg > 0.036 ? 0.74 : 0.86)); if (k < X.scale) { X.setScale(S().rs = k); this.skip = 3; if (k <= LOW[X.q]) this.low++; }
+    const k = Math.max(LOW[X.q], X.scale * (avg > 0.036 ? 0.74 : slow ? 0.9 : 0.86)); if (k < X.scale) { X.setScale(S().rs = k); this.skip = 3; if (k <= LOW[X.q]) this.low++; }
   },
   // Grafiknivån byts bara mellan rundorna.
   next() { if (S().q === 'auto' && this.run > 60) { if (this.low && this.runLate > this.run * 0.2 && X.q) this.set(X.q - 1, 1); else if (this.runLate < this.run * 0.03 && X.scale < 1) X.setScale(S().rs = Math.min(1, X.scale * 1.12)); } this.run = this.runLate = this.low = 0; this.clear(); this.skip = 12; }
@@ -51,7 +53,7 @@ const Meter = {
   // Text att klistra in till den som bygger spelet. Innehåller bara telefonens grafik och hur rundorna gick.
   report() {
     let gpu = '?'; try { const g = X.r.getContext(), d = g.getExtension('WEBGL_debug_renderer_info'); gpu = g.getParameter(d ? d.UNMASKED_RENDERER_WEBGL : g.RENDERER); } catch (e) { } if (!this.log.length) try { this.log = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { }
-    const L = [`Junkstronaut mätrapport`, `Grafik: ${gpu}`, `Skärm: ${innerWidth}×${innerHeight} × ${G.devicePixelRatio}, ${this.hz || '?'} Hz, kärnor ${navigator.hardwareConcurrency || '?'}, ${MS.app.app() ? 'app' : 'webbläsare'}`, `Inställning: ${S().q === 'auto' ? 'automatisk' : NIVA[S().q]}, nu ${NIVA[X.q]} ${Math.round(X.scale * 100)} % (${X.pw}×${X.ph})`];
+    const L = [`Junkstronaut mätrapport`, `Grafik: ${gpu}`, `Skärm: ${innerWidth}×${innerHeight} × ${G.devicePixelRatio}, ${this.hz || '?'} Hz, kärnor ${navigator.hardwareConcurrency || '?'}, ${MS.app.app() ? 'app' : 'webbläsare'}`, `Inställning: ${S().q === 'auto' ? 'automatisk' : NIVA[S().q]}, nu ${NIVA[X.q]} ${Math.round(X.scale * 100)} % (${X.pw}×${X.ph}), bakgrund ${X.lugn ? 'lugn' : 'full'}`];
     for (const r of this.log) { L.push('', `${r.bana}: snitt ${r.snitt} bilder/s i ${r.s} s, ${r.sena} % sena, ${r.ryck} ryck, ${r.delar} delar, ${r.motorer} motorer`); for (const s of r.samst) L.push(`  vid ${s.m} m: ${s.fps} b/s, värst ${s.max} ms, spel ${s.js} ms${s.gpu === null ? '' : ', grafik ' + s.gpu + ' ms'}, fart ${s.fart}, storm ${s.storm}, damm ${s.damm}, bygger ${s.bygger}, skärpa ${s.skarpa} % ${NIVA[s.niva]}`); }
     if (!this.log.length) L.push('', 'Ingen runda mätt än.'); return L.join('\n');
   }

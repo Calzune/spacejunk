@@ -51,7 +51,7 @@ Allt ritas av kod. Det finns inga bildfiler från andra spel, och referensbilder
 
 Varje värld har tre uppdrag. Alla tre ger en ny färg. Den som har nått målet får också **oändligt läge** där.
 
-Dygn, väder, djur, åskådare och händelser i bakgrunden påverkar aldrig körningen.
+Dygn, väder, djur, åskådare och händelser i bakgrunden påverkar aldrig körningen. Från början är bakgrunden lugn: djuren, åskådarna och dygnet finns kvar, men väder, svärmar, ljusstrålar och händelser är avstängda för att spelet ska flyta. **Bakgrund: full** i inställningarna slår på allt.
 
 ## 5b. Att jobba mot
 
@@ -76,6 +76,6 @@ Spöken att köra mot, banbyggare och flera spelare.
 
 ## 8. Kvar
 
-- Prova igen på en riktig Android: flyt, värme, vibration och hur svårt det känns. Renderaren är omgjord två gånger sedan den första versionen, som hackade. Med processorn strypt fyra gånger tar den dyraste bilden 5–15 ms i alla världar, men det säger inget om telefonens grafikkrets.
+- Prova igen på en riktig Android: flyt, värme, vibration och hur svårt det känns. En bil med 24 delar gav 49 bilder/s på Europa. Efter det halverades antalet anrop och trianglar, men det är inte mätt på telefonen än. Med processorn strypt fyra gånger tar den dyraste bilden 5–15 ms i alla världar, men det säger inget om telefonens grafikkrets.
 - Egen adress så att appen kan installeras, se [INSTALLERA.md](INSTALLERA.md).
 - Play Store: paketera med Capacitor. Nya personliga utvecklarkonton behöver minst 12 testare i 14 dagar.

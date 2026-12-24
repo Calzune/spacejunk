@@ -19,7 +19,7 @@ Vanliga skript utan byggsteg, allt i `window.MS`. Ordningen i `index.html` spela
 | `js/natur3.js` | Tivolit: tält och karuseller, kanoner (`guns`), hoppborgar (`soft`), gungbrädor (`seesaws`) och räcken (`rails`). |
 | `js/liv.js` | Dygn, väder, djur, åskådare och händelser. Bara för ögat. |
 | `js/hylla.js` | Prishyllan i fliken Samling, en egen liten scen. |
-| `js/rover3d.js` | Rovern i körning och alla effekter. |
+| `js/rover3d.js` | Rovern i körning och alla effekter. `Lump` slår ihop bilen, `fork` fäster hjul och skidor, `fram` tar bort trianglar som aldrig syns. |
 | `js/drive.js` | Körningen: kamera, mätare, händelser. |
 | `js/garage.js` | Verkstaden: dra, släpp, kort, låda. |
 | `js/ui.js` | Målar plåt, pedaler, energibåge och varvräknare. |
@@ -35,7 +35,10 @@ Vanliga skript utan byggsteg, allt i `window.MS`. Ordningen i `index.html` spela
 - Id:n i SVG som ritas i `ui.js` delar namnrymd med knapparna. Ge dem egna namn.
 - Målet är 60 bilder/s på en vanlig mobil. Bilden får kosta runt 100 000 trianglar och 75 anrop. Använd inte three.js egna material: allt delar `X.part`, `X.flora`, `X.glow` och några till, och ljuset sätts med `X.light(tema)`.
 - Alla färger halveras (`SC`) i materialen och dubblas i sista steget. Marken skriver alfa 0 så att bara konturer, inte veck, får tusch.
-- `Pace` i `pace.js` ändrar skärpan mitt i en körning. Det är gratis: ritytorna har alltid full storlek och bara en del av dem används (`uS` i `gfx.js`). Grafiknivån byts bara mellan rundor.
+- `Pace` i `pace.js` ändrar skärpan mitt i en körning. Det är gratis: ritytorna har alltid full storlek och bara en del av dem används (`uS` i `gfx.js`). Grafiknivån byts bara mellan rundor. Den reagerar direkt på fem sena bilder av tjugo, och efter en sekund om det är några få sena hela tiden (runt 50 bilder/s).
+- **Lugn bakgrund är grundläget** (`X.lugn`, sparas som `bg: 0`). Då ritas inga ljusstrålar, svävande öar, svärmar, väderpartiklar eller händelser, och växterna är glesare. Nya bakgrundssaker ska bara synas när `X.lugn` är falskt. Djur, åskådare och dygn är kvar i båda lägena.
+- **Bilen ritas ihopslagen.** Alla fasta delar ligger i en `Lump` per material. En del som studsar till, skadas eller lossnar lyfts ut (`out`) och ritas för sig, och läggs tillbaka (`back`) eller slås ihop igen när det varit lugnt i 50 bilder, en bit per bild. Barnmodeller med `userData.fast` hör till klumpen, resten rör sig och ritas för sig.
+- Modellerna har delade hörn (`X.weld`) och index. `bake` lägger stora former först (`userData.big`), och bara de kastar skugga. `fram` räknas en gång per modell i verkstaden (`App.prep`), aldrig under körning.
 - Nya världsbitar byggs lite i taget (`buildNear` och `buildFar` är generatorer) och sparas till nästa runda. `world.idle` bygger i förväg när man står i verkstaden. Lägg inget tungt i `update`.
 - Genomskinliga lager är det dyraste som finns på en mobil. Allt damm delar på `BUDGET` i `rover3d.js`, räknat i hela skärmar.
 - `drive.js` har två världar: `bana` och `prov` (provkörning, `free: true`). En provkörning får aldrig spara eller belöna något.
