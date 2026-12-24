@@ -4,7 +4,7 @@ Uppdaterad 2026-12-24. Beskriver spelet som det är byggt.
 
 ## 1. Idén
 
-Du bygger ett fordon av hemskrot, kör så långt du kan på Månen, Mars och Europa, hittar vrak längs vägen och tar hem nya delar till verkstaden. Samma genre som RoverCraft, men eget namn, egna delar, egna banor, egen grafik och egna ljud.
+Du bygger ett fordon av hemskrot, kör så långt du kan i tio världar, hittar vrak längs vägen och tar hem nya delar till verkstaden. Samma genre som RoverCraft, men eget namn, egna delar, egna banor, egen grafik och egna ljud.
 
 - Mobilspel i webbläsaren (PWA), liggande läge, fungerar utan nät.
 - Ingen reklam, inga slumplådor, en enda valuta (skrot).
@@ -19,7 +19,7 @@ Allt ritas av kod. Det finns inga bildfiler från andra spel, och referensbilder
 
 ## 3. En runda
 
-1. Bygg i verkstaden (rutnät 11 × 5). Bygget går att flytta och spegelvända på en gång, provköra gratis på en kort bana, och varje uppgradering visar före och efter.
+1. Bygg i verkstaden (rutnätet börjar på 11 × 5 och växer till 15 × 7). Bygget går att flytta och spegelvända på en gång, provköra gratis på en kort bana, och varje uppgradering visar före och efter.
 2. Välj bana och kör. Gas till höger, broms till vänster, brandsläckare om du har en.
 3. Rundan slutar när rovern har stannat, hjälmen går sönder eller du når målet. När batteriet är tomt låser bromsen hjulen, så att man slipper vänta på att den rullat klart.
 4. Du får skrot för sträcka, ny mark, muttrar, konster, uppdrag och medaljer. Uppgradera och kör igen.
@@ -30,7 +30,7 @@ Allt ritas av kod. Det finns inga bildfiler från andra spel, och referensbilder
 
 ## 4. Delar
 
-14 delar: badkar, ram, kil, bilbatteri, motor, vagnshjul, traktorhjul, dubbdäck, skida, sängfjäder, tvättmaskin (kontroll i luften), brandsläckare (raket), borr och kylskåp (frakt). Fem nivåer på allt utom kylskåpet. Nya sorter **hittas i vrak**, fler av samma sort köps.
+28 delar, från badkar och bilbatteri till ballongknippe, domkraft och motionscykel. Högsta nivån börjar på 5 och blir 12 när alla världar är klara. Nya sorter **hittas i vrak**, fler av samma sort köps. På nivå 5 väljer man en **specialare** för delen, på nivå 10 får man båda.
 
 ## 5. Banor
 
@@ -38,30 +38,42 @@ Allt ritas av kod. Det finns inga bildfiler från andra spel, och referensbilder
 |---|---|---|---|
 | Månen | 600 m | låg gravitation, kratrar | sängfjäder, tvättmaskin, traktorhjul |
 | Mars | 900 m | sandstorm, skrotblock, branta backar | brandsläckare, borr, dubbdäck |
-| Europa | 1 200 m | is, sprickor, ispelare | skida, två färger |
+| Europa | 1 200 m | is, sprickor, ispelare | skida |
+| Io | 1 400 m | lava, gejsrar | stekpannehjul, paraply |
+| Lyra | 1 600 m | djungel, gyttja, studssvampar, broar | pilatesboll, strykbräda |
+| Titan | 1 600 m | metansjöar | badring, bordsfläkt |
+| Skrotbältet | 1 800 m | hål utan botten, rullband, magnetkranar | magnet, solpanel |
+| Ocea | 1 800 m | under vatten: strömmar, bubbelpelare, minor | ballongknippe, dammsugare |
+| Klockverket | 2 000 m | kugghjul, hissar, pendlar | domkraft, kugghjul |
+| Virveln | 2 600 m | portaler, tyngden ändras, hål | mikrovågsugn, motionscykel |
 | Dagens bana | 1 500 m | ny varje dag, samma för alla | – |
 
-Varje planet har tre uppdrag. Alla tre ger en ny färg.
+Varje värld har tre uppdrag. Alla tre ger en ny färg. Den som har nått målet får också **oändligt läge** där.
+
+Dygn, väder, djur, åskådare och händelser i bakgrunden påverkar aldrig körningen.
 
 ## 5b. Att jobba mot
 
-- **Medaljer:** fart, konster och muttrar i brons, silver och guld på varje planet. Gränserna står i `js/data.js` och är satta efter testföraren.
+- **Förarnivå:** 50 nivåer som låser upp hattar, dräkter, hjälmar, halsdukar, lack, märken, flaggor, tutor och hjulspår. Bara utseende.
+- **Bedrifter:** 36 stycken, en del ger utseenden som inte går att få på annat sätt.
+- **Verktygsväggen:** öppnas efter Europa. Muttermagnet, skrotvåg, kofot, kaffetermos, bärgningsarm och räddningslina köps för skrot och gäller i alla världar.
+- **Medaljer:** fart, konster och muttrar i brons, silver och guld i varje värld. Gränserna står i `js/data.js` och är satta efter testföraren.
 - **Dagens uppdrag:** tre om dagen, minst ett går att klara i en enda runda. Bonus för alla tre. Svårigheten följer hur långt man kommit.
-- **Samling:** fyra prylar högt upp längs varje bana. Fyra från samma planet ger en ny färg.
-- **Påfyllda vrak:** vrak man redan hittat fylls på varje dag med skrot, en full laddning eller en av sex hattar. Hattarna går inte att köpa.
+- **Samling:** fyra prylar högt upp längs varje bana. De står på prishyllan bredvid pokalerna och går att ta fram och titta på. Fyra från samma värld ger en ny färg.
+- **Påfyllda vrak:** vrak man redan hittat fylls på varje dag med skrot, en full laddning eller en hatt.
 
 ## 6. Ekonomi
 
-- Uppgradering: `grundpris × 1,2 × 1,7^(nivå+1)`. En till av samma: `grundpris × 1,15^(antal köpta)`.
-- Batteri 8 kJ, badkar 6 kJ, +40 % per nivå.
-- `node test/econ.js 1` spelar hela spelet med en påhittad spelare. Fem sådana klarade allt på 60–120 rundor och 105–209 minuter, med köp i 33–53 % av rundorna. Medaljer, dagens uppdrag och samlingen är inte med i den räkningen, så en riktig spelare får lite mer.
+- Uppgradering: `grundpris × 1,2 × 1,7^(nivå+1)` upp till nivå 5, sedan 1,38 gånger mer för varje nivå. En till av samma: `grundpris × 1,15^(antal köpta)`.
+- Batteri 8 kJ, badkar 6 kJ.
+- `node test/econ.js 1` spelar hela spelet med en påhittad spelare. Två sådana klarade alla tio världarna på 125 och 134 rundor, drygt fyra timmar. Medaljer, dagens uppdrag, samlingen och verktygsväggen är inte med i den räkningen.
 
 ## 7. Inte med, med flit
 
-Spöken att köra mot och banbyggare.
+Spöken att köra mot, banbyggare och flera spelare.
 
 ## 8. Kvar
 
-- Prova igen på en riktig Android: flyt, värme, vibration och hur svårt det känns. Den första versionen hackade mycket, och renderaren är omgjord sedan dess.
+- Prova igen på en riktig Android: flyt, värme, vibration och hur svårt det känns. Renderaren är omgjord två gånger sedan den första versionen, som hackade. Med processorn strypt fyra gånger tar den dyraste bilden 5–15 ms i alla världar, men det säger inget om telefonens grafikkrets.
 - Egen adress så att appen kan installeras, se [INSTALLERA.md](INSTALLERA.md).
 - Play Store: paketera med Capacitor. Nya personliga utvecklarkonton behöver minst 12 testare i 14 dagar.

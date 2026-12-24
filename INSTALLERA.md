@@ -2,7 +2,15 @@
 
 Spelet är redan en PWA: det har ikon, startar i liggande helskärm och fungerar utan nät. Det enda som saknas är en egen https-adress. Inifrån Claude går det inte att installera, eftersom sidan där ligger i en ruta.
 
-Inget av det här är gjort. Välj ett sätt och gör stegen själv, eller be Claude om hjälp.
+Inget av det här är gjort än. Det valda sättet är det första.
+
+## Valt sätt: calzune.github.io/spacejunk
+
+Bara spelets filer läggs i mappen `spacejunk` i det öppna repot `calzune.github.io`. Det här repot förblir privat. Claude kan göra det när repot finns och Claude har fått tillgång till det:
+
+1. Finns inte repot: skapa ett öppet repo på GitHub som heter precis `calzune.github.io`.
+2. Gå till https://claude.ai/connect-github och ge Claude tillgång till det repot.
+3. Säg till Claude att lägga ut spelet.
 
 ## Sätt 1: Cloudflare Pages (repot kan vara privat)
 

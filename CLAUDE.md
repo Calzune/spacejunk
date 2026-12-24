@@ -8,9 +8,15 @@ Vanliga skript utan byggsteg, allt i `window.MS`. Ordningen i `index.html` spela
 | `js/track.js` | Bygger en bana ur ett frö. Samma frö ger samma bana. |
 | `js/sim.js` | Fysik och regler (Planck, 60 steg/s). `MS.Run`. Rör aldrig skärmen. |
 | `js/goals.js` | Dagens uppdrag, medaljer, samlarsaker, hattar och påfyllda vrak. Rör aldrig skärmen. |
+| `js/niva.js` | Förarnivåer, utseenden (`LOOK`), verktygsväggen (`VERK`) och bedrifter (`BED`). Rör aldrig skärmen. |
 | `js/gfx.js` | Renderare med egna material: scen → glöd → tuschkonturer → kantutjämning → skärm. Kvalitet 0–2 med `setQ`, upplösning med `setScale`. |
 | `js/parts3d.js` | Alla delar och föraren som 3D. `make`, `pose`, `icon`. |
+| `js/prylar.js` | Fler modeller: delar från Io och framåt, samlarsaker, hattar. |
 | `js/world3d.js` | Terräng, växter, himmel, hinder. Byggs i bitar runt kameran. |
+| `js/natur.js` | Io, Lyra, Titan och Skrotbältet: färger, växter, bakgrund och hinder (`MS.Gear`). |
+| `js/natur2.js` | Ocea, Klockverket och Virveln på samma sätt. |
+| `js/liv.js` | Dygn, väder, djur, åskådare och händelser. Bara för ögat. |
+| `js/hylla.js` | Prishyllan i fliken Samling, en egen liten scen. |
 | `js/rover3d.js` | Rovern i körning och alla effekter. |
 | `js/drive.js` | Körningen: kamera, mätare, händelser. |
 | `js/garage.js` | Verkstaden: dra, släpp, kort, låda. |
@@ -21,7 +27,7 @@ Vanliga skript utan byggsteg, allt i `window.MS`. Ordningen i `index.html` spela
 
 ## Bra att veta
 
-- `data`, `track`, `sim` och `goals` måste gå att köra i node. Testerna bygger på det.
+- `data`, `track`, `sim`, `goals` och `niva` måste gå att köra i node. Testerna bygger på det.
 - Står telefonen upp vrids hela `#stage` 90 grader. Gå alltid genom `MS.app.pt` för pekkoordinater.
 - `lib/three.min.js` innehåller bara det som räknas upp i `tools/three-entry.js`. Behövs mer: lägg till där och bygg om med esbuild (`--bundle --minify --format=iife --global-name=THREE`).
 - Id:n i SVG som ritas i `ui.js` delar namnrymd med knapparna. Ge dem egna namn.
@@ -33,11 +39,18 @@ Vanliga skript utan byggsteg, allt i `window.MS`. Ordningen i `index.html` spela
 - `drive.js` har två världar: `bana` och `prov` (provkörning, `free: true`). En provkörning får aldrig spara eller belöna något.
 - Batteriernas ljus på bilen och mätaren får samma färg av `MS.ui.segC`.
 - Sparningen heter `junkstronaut.v1` och tvättas i `valid()`. Nya fält måste läggas till där.
+- Ny värld: `PLANETS` och ordningen i `data.js`, bitarna i `track.js`, `FINDS` i `goals.js`, modellerna i `prylar.js`, `THEME[id]` och `REG.form/near/far/hill/sky[id]` i en naturfil, en rad i `liv.js` och en testkarta i `test/calib.js`. Mät innan den släpps.
+- Nytt utseende: en rad i `LOOK` i `niva.js`. Flaggor ritas i `FLAGG` och märken i `MARK` i `parts3d.js`, tutor i `horn` i `sound.js`.
+- Material i `parts3d.js` vars namn börjar på `d` (utom `dark`) är klistermärken på arket `SHEET`.
+- Slitagekanalen `aM[2]`: högt värde är rent, 0 är helt utan slitage.
+- Rutnätet och högsta nivån växer med antalet klarade världar, se `MS.reach`.
 - Ändrad fillista: uppdatera även `sw.js` och höj numret i `C`.
 
 ## Prova
 
 - `node test/calib.js` kör olika byggen på alla banor. `node test/calib.js mars,borr,3` kör ett.
 - `node test/econ.js 1` spelar hela spelet och visar tempot. Kör den efter varje ändring av priser, energi eller banor.
+- `node test/econ.js 1 90 klock klock` spelar bara en värld, med ungefär de delar man har då. `TUNE='{"klock":{"cell":14}}'` provar andra värden utan att ändra i koden.
 - `node test/goals.js` provar uppdrag, medaljer, vrak och samlarsaker.
+- `node test/verktyg.js` provar bärgningsarmen och räddningslinan på alla banor.
 - `tools/sheet.html?d=0` visar alla delar, `?p=1` samlarsaker och hattar, `?e=0.3` batterierna vid 30 %, `tools/scene.html?id=mars&x=200` en plats på en bana. `node tools/icon.js` ritar om ikonerna.

@@ -1,6 +1,6 @@
 # Junkstronaut
 
-Bygg ett rymdfordon av hemskrot och kör så långt du kan på Månen, Mars och Europa. Ett fysikspel i 3D för mobilen i liggande läge, direkt i webbläsaren.
+Bygg ett rymdfordon av hemskrot och kör så långt du kan i tio världar, från Månen till Virveln vid det svarta hålet. Ett fysikspel i 3D för mobilen i liggande läge, direkt i webbläsaren.
 
 Starta med en webbserver, till exempel `python3 -m http.server`, och öppna sidan. Inget byggsteg behövs.
 
