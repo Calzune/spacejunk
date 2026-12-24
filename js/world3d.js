@@ -62,7 +62,7 @@ function* batch(list) {
     b += o.n; w += o.n; if (w > 1500) { w = 0; yield; } }
   return pack(P, N, K, U);
 }
-const all = g => { let r = g.next(); while (!r.done) r = g.next(); return r.value; }, solo = o => o.geo || (o.geo = all(batch([[o, {}]])));
+const all = g => { let r = g.next(); while (!r.done) r = g.next(); return r.value; }, solo = o => o.geo || (o.geo = all(batch([[o, {}]]))), samla = l => all(batch(l));
 // När modellen ligger på grafikkortet behövs inte kopian i spelets minne.
 const NONE = new Float32Array(0), gone = function () { this.array = NONE; }, lean = g => { g.computeBoundingSphere(); for (const a of Object.values(g.attributes)) a.onUpload(gone); if (g.index) g.index.onUpload(gone); return g; };
 const still = (g, m, ro = 0) => { const q = new T.Mesh(g, m); q.matrixAutoUpdate = false; q.renderOrder = ro; return q; };
@@ -153,7 +153,7 @@ class World {
   // Bygger banan i förväg när spelet står i verkstaden eller visar resultatet.
   // Bygger modeller och skuggprogram i förväg, medan man står i verkstaden. Då hackar det inte när de kommer i bild första gången.
   early(ms) {
-    const t0 = performance.now(); if (!this.pre) { const l = [], keep = [], mk = (o, f) => l.push(() => { if (!o.m) o.m = f(); if (!o.m.parent) keep.push(o.m); }); for (const k of Object.keys(P9(this.id, this.th))) l.push(() => form(this.id, k)); for (const q of this.items.slice(0, 45)) mk(q, q.make); if (this.gear) for (const i of this.gear.items.slice(0, 40)) mk(i, i.f); if (this.life) l.push(...this.life.early(keep)); l.push(() => { const g = new T.Group(), v = []; for (const m of keep) if (!m.parent) { g.add(m); v.push(m); } if (MS.drive.cam3) X.r.compile(g, MS.drive.cam3, this.scene); for (const m of v) g.remove(m); }); this.pre = l.reverse(); }
+    const t0 = performance.now(); if (!this.pre) { const l = [], keep = [], mk = (o, f) => l.push(() => { if (!o.m) o.m = f(); if (!o.m.parent) keep.push(o.m); }); for (const k of Object.keys(P9(this.id, this.th))) l.push(() => form(this.id, k)); for (const q of this.items.slice(0, 45)) mk(q, q.make); if (this.gear) for (const i of [...this.gear.items].sort((a, b) => a.x - b.x).slice(0, 80)) mk(i, i.f); if (this.life) l.push(...this.life.early(keep)); l.push(() => { const g = new T.Group(), v = []; for (const m of keep) if (!m.parent) { g.add(m); v.push(m); } if (MS.drive.cam3) X.r.compile(g, MS.drive.cam3, this.scene); for (const m of v) g.remove(m); }); this.pre = l.reverse(); }
     while (this.pre.length && performance.now() - t0 < ms) this.pre.pop()(); return this.pre.length > 0;
   }
   idle(ms) { if (this.early(ms)) return; if (!this.jobs.length) { let ok = false; for (let j = -1; j < 22 && !ok; j++) { if (j >= 0) for (let q = 0; q < 4 && !ok; q++) ok = this.near.size < 60 && this.want(this.near, j * 4 + q, this.buildNear); ok = ok || (this.far.size < 22 && this.want(this.far, j, this.buildFar)); } if (!ok) return; } this.work(ms); }
@@ -217,5 +217,5 @@ function wreck(i, id) {
 }
 function goal(text) { const g = new T.Group(); g.add(kitGroup('goal', q => { q.both(s => { const z = s > 0 ? 1.0 : -1.5; for (let i = 0; i < 4; i++) q.cyl(['red', 'white', 'yellow', 'white'][i], 0.3, 0.3, 0.78, [0, 0.4 + i * 0.82, z], undefined, { n: 18 }); for (let i = 0; i < 5; i++) q.tor('steel2', 0.3, 0.03, [0, 0.02 + i * 0.82, z], [PI / 2, 0, 0], { a: 6, b: 20 }); q.sph('lamp', 0.17, [0, 3.45, z]); q.cyl('brass', 0.2, 0.26, 0.12, [0, 3.31, z]); }); q.box('steel2', 0.18, 0.18, 2.7, [0, 3.15, -0.25]); }));
   const c = memo('mål' + text, () => X.imgMat(X.canvasTex(512, 200, (q, w, h) => { q.fillStyle = '#f6ecd8'; q.fillRect(0, 0, w, h); q.fillStyle = '#24121c'; const n = 25; for (let i = 0; i < 20; i++) for (let j = 0; j < 2; j++) { if ((i + j) % 2) { q.fillRect(i * n + 6, j * n, n, n); q.fillRect(i * n + 6, h - 50 + j * n, n, n); } } q.font = '110px Stencil'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillStyle = '#d8382c'; q.fillText(text, w / 2, h / 2 + 6); q.strokeStyle = '#24121c'; q.lineWidth = 10; q.strokeRect(5, 5, w - 10, h - 10); }, 'goal' + text), { solid: 1, side: T.DoubleSide })); const m = new T.Mesh(kit('', 'målduk', () => new T.PlaneGeometry(2.9, 1.13)), c); m.position.set(0, 3.4, -1.35); g.add(m); const b1 = beacon('#ff6a4a'), b2 = beacon('#ffd23a'); b1.position.set(-0.4, 6, -1.6); b2.position.set(0.4, 6, -1.6); g.add(b1, b2); g.userData.tick = t => { m.rotation.x = Math.sin(t * 1.4) * 0.05; b1.rotation.z = 0.25 + Math.sin(t) * 0.12; b2.rotation.z = -0.25 + Math.sin(t * 1.3) * 0.12; }; return g; }
-MS.world3d = { World, THEME, REG, kitGroup, halos, beacon, wallTex, proto, solo, tint, put, kit, memo, form, rockGeo, fernGeo, crystalGeo, mushGeo, sm };
+MS.world3d = { World, THEME, REG, kitGroup, halos, beacon, wallTex, proto, solo, samla, tint, put, kit, memo, form, rockGeo, fernGeo, crystalGeo, mushGeo, sm };
 })(globalThis);

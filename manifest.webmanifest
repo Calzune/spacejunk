@@ -1,7 +1,7 @@
 {
   "name": "Junkstronaut",
   "short_name": "Junkstronaut",
-  "description": "Bygg en rover av hemskrot och kör genom tio världar.",
+  "description": "Bygg en rover av hemskrot och kör genom elva världar.",
   "lang": "sv",
   "start_url": "./",
   "scope": "./",

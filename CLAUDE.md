@@ -16,6 +16,7 @@ Vanliga skript utan byggsteg, allt i `window.MS`. Ordningen i `index.html` spela
 | `js/world3d.js` | Terräng, växter, himmel, hinder. Byggs i bitar runt kameran. |
 | `js/natur.js` | Io, Lyra, Titan och Skrotbältet: färger, växter, bakgrund och hinder (`MS.Gear`). |
 | `js/natur2.js` | Ocea, Klockverket och Virveln på samma sätt. |
+| `js/natur3.js` | Tivolit: tält och karuseller, kanoner (`guns`), hoppborgar (`soft`), gungbrädor (`seesaws`) och räcken (`rails`). |
 | `js/liv.js` | Dygn, väder, djur, åskådare och händelser. Bara för ögat. |
 | `js/hylla.js` | Prishyllan i fliken Samling, en egen liten scen. |
 | `js/rover3d.js` | Rovern i körning och alla effekter. |

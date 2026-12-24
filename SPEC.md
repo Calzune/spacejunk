@@ -4,7 +4,7 @@ Uppdaterad 2026-12-24. Beskriver spelet som det är byggt.
 
 ## 1. Idén
 
-Du bygger ett fordon av hemskrot, kör så långt du kan i tio världar, hittar vrak längs vägen och tar hem nya delar till verkstaden. Samma genre som RoverCraft, men eget namn, egna delar, egna banor, egen grafik och egna ljud.
+Du bygger ett fordon av hemskrot, kör så långt du kan i elva världar, hittar vrak längs vägen och tar hem nya delar till verkstaden. Samma genre som RoverCraft, men eget namn, egna delar, egna banor, egen grafik och egna ljud.
 
 - Mobilspel i webbläsaren (PWA), liggande läge, fungerar utan nät.
 - Ingen reklam, inga slumplådor, en enda valuta (skrot).
@@ -30,7 +30,7 @@ Allt ritas av kod. Det finns inga bildfiler från andra spel, och referensbilder
 
 ## 4. Delar
 
-28 delar, från badkar och bilbatteri till ballongknippe, domkraft och motionscykel. Högsta nivån börjar på 5 och blir 12 när alla världar är klara. Nya sorter **hittas i vrak**, fler av samma sort köps. På nivå 5 väljer man en **specialare** för delen, på nivå 10 får man båda.
+30 delar, från badkar och bilbatteri till ballongknippe, domkraft och fyrverkeritårta. Högsta nivån börjar på 5 och blir 12 när alla världar är klara. Nya sorter **hittas i vrak**, fler av samma sort köps. På nivå 5 väljer man en **specialare** för delen, på nivå 10 får man båda.
 
 ## 5. Banor
 
@@ -46,6 +46,7 @@ Allt ritas av kod. Det finns inga bildfiler från andra spel, och referensbilder
 | Ocea | 1 800 m | under vatten: strömmar, bubbelpelare, minor | ballongknippe, dammsugare |
 | Klockverket | 2 000 m | kugghjul, hissar, pendlar | domkraft, kugghjul |
 | Virveln | 2 600 m | portaler, tyngden ändras, hål | mikrovågsugn, motionscykel |
+| Tivolit | 2 800 m | kanoner, hoppborgar, gungbrädor, berg- och dalbana | fyrverkeritårta, tivoliorgel |
 | Dagens bana | 1 500 m | ny varje dag, samma för alla | – |
 
 Varje värld har tre uppdrag. Alla tre ger en ny färg. Den som har nått målet får också **oändligt läge** där.
@@ -55,19 +56,19 @@ Dygn, väder, djur, åskådare och händelser i bakgrunden påverkar aldrig kör
 ## 5b. Att jobba mot
 
 - **Förarnivå:** 50 nivåer som låser upp hattar, dräkter, hjälmar, halsdukar, lack, märken, flaggor, tutor och hjulspår. Bara utseende.
-- **Bedrifter:** 38 stycken, en del ger utseenden som inte går att få på annat sätt.
+- **Bedrifter:** 40 stycken, en del ger utseenden som inte går att få på annat sätt.
 - **Verktygsväggen:** öppnas efter Europa. Muttermagnet, skrotvåg, kofot, kaffetermos, bärgningsarm och räddningslina köps för skrot och gäller i alla världar.
-- **Kontrakt:** 20 specialkörningar, två för varje klarad värld. Man lånar en färdig bil och kör en egen bana med egna regler (tyngd, batteri, tidsgräns). På tid, så långt som möjligt eller konstpoäng, med upp till tre stjärnor. Uppgraderingarna spelar ingen roll där.
+- **Kontrakt:** 22 specialkörningar, två för varje klarad värld. Man lånar en färdig bil och kör en egen bana med egna regler (tyngd, batteri, tidsgräns). På tid, så långt som möjligt eller konstpoäng, med upp till tre stjärnor. Uppgraderingarna spelar ingen roll där.
 - **Medaljer:** fart, konster och muttrar i brons, silver och guld i varje värld. Gränserna står i `js/data.js` och är satta efter testföraren.
 - **Dagens uppdrag:** tre om dagen, minst ett går att klara i en enda runda. Bonus för alla tre. Svårigheten följer hur långt man kommit.
-- **Samling:** fyra prylar högt upp längs varje bana. De står på prishyllan bredvid pokalerna och går att ta fram och titta på. Fyra från samma värld ger en ny färg.
+- **Samling:** fyra prylar högt upp längs varje bana. De står på prishyllan bredvid pokalerna och går att ta fram och titta på. I sista facket står kontraktens stjärna, som blir av brons, silver och guld. Fyra från samma värld ger en ny färg.
 - **Påfyllda vrak:** vrak man redan hittat fylls på varje dag med skrot, en full laddning eller en hatt.
 
 ## 6. Ekonomi
 
 - Uppgradering: `grundpris × 1,2 × 1,7^(nivå+1)` upp till nivå 5, sedan 1,38 gånger mer för varje nivå. En till av samma: `grundpris × 1,15^(antal köpta)`.
 - Batteri 8 kJ, badkar 6 kJ.
-- `node test/econ.js 1` spelar hela spelet med en påhittad spelare. Två sådana klarade alla tio världarna på 125 och 134 rundor, drygt fyra timmar. Medaljer, dagens uppdrag, samlingen och verktygsväggen är inte med i den räkningen.
+- `node test/econ.js 1` spelar hela spelet med en påhittad spelare. Två sådana klarade alla elva världarna på 138 och 141 rundor, fyra och en halv till fem och en halv timme. Medaljer, dagens uppdrag, samlingen och verktygsväggen är inte med i den räkningen.
 
 ## 7. Inte med, med flit
 

@@ -23,7 +23,9 @@ const BIL = {
   hopp: [b('batteri', 2, 2), b('batteri', 3, 2), b('stol', 4, 2), b('motor', 6, 2), b('motor', 7, 2), b('dom', 4, 3), b('dom', 5, 3), b('svang', 3, 1), b('svang', 7, 1), b('fjader', 2, 3), b('fjader', 7, 3), b('kugg', 2, 4), b('kugg', 7, 4)],
   kugg: [b('batteri', 2, 2), b('batteri', 3, 2), b('stol', 4, 2), b('motor', 6, 2), b('motor', 7, 2), b('svang', 3, 1), b('fjader', 2, 3), b('fjader', 5, 3), b('fjader', 7, 3), b('kugg', 2, 4), b('kugg', 5, 4), b('kugg', 7, 4)],
   tramp: [b('mikro', 3, 2), b('stol', 4, 2), b('cykel', 6, 1), b('cykel', 7, 1), b('motor', 2, 2), b('svang', 3, 1), b('grov', 2, 3), b('grov', 6, 3)],
-  monster: [b('batteri', 1, 2), b('batteri', 2, 2), b('batteri', 3, 2), b('stol', 4, 2), b('motor', 6, 2), b('motor', 7, 2), b('motor', 7, 1), b('motor', 6, 1), b('borr', 8, 2), b('svang', 3, 1), b('svang', 2, 1), b('grov', 1, 3), b('grov', 4, 3), b('grov', 7, 3)]
+  monster: [b('batteri', 1, 2), b('batteri', 2, 2), b('batteri', 3, 2), b('stol', 4, 2), b('motor', 6, 2), b('motor', 7, 2), b('motor', 7, 1), b('motor', 6, 1), b('borr', 8, 2), b('svang', 3, 1), b('svang', 2, 1), b('grov', 1, 3), b('grov', 4, 3), b('grov', 7, 3)],
+  kula: [b('batteri', 2, 2), b('batteri', 3, 2), b('stol', 4, 2), b('motor', 6, 2), b('motor', 7, 2), b('ballong', 3, 1), b('ballong', 6, 1), b('svang', 7, 1), b('boll', 1, 3), b('boll', 7, 3)],
+  final: [b('batteri', 2, 2), b('batteri', 3, 2), b('stol', 4, 2), b('motor', 6, 2), b('motor', 7, 2), b('fyrv', 2, 1), b('fyrv', 3, 1), b('orgel', 6, 1), b('svang', 7, 1), b('fjader', 2, 3), b('fjader', 7, 3), b('kugg', 2, 4), b('kugg', 7, 4)]
 };
 // typ: tid = nå målet fort, langt = så långt som möjligt, konst = poäng för hopp och volter. st = gränserna för en, två och tre stjärnor.
 // regel: g = tyngden gånger så mycket, bat = batteriet gånger så mycket, tid = sekunder innan det är slut.
@@ -47,12 +49,14 @@ const K = [
   { id: 'klock1', p: 'klock', name: 'Hoppjerkan', bil: 'hopp', L: 9, typ: 'konst', len: 1500, regel: { tid: 90, g: 0.75 }, text: 'Två domkrafter. Hoppa i takt med klockan!' },
   { id: 'klock2', p: 'klock', name: 'I kuggarna', bil: 'kugg', L: 10, typ: 'tid', len: 700, regel: {}, text: 'Tre par kugghjul mot tusen. Håll takten.' },
   { id: 'virvel1', p: 'virvel', name: 'Trampbilen', bil: 'tramp', L: 8, typ: 'langt', len: 2000, regel: { bat: 0.5 }, text: 'Två motionscyklar och en mikrovågsugn. Trampa så långt det går!' },
-  { id: 'virvel2', p: 'virvel', name: 'Monstret', bil: 'monster', L: 10, typ: 'tid', len: 900, regel: {}, text: 'Fyra motorer, sex traktorhjul och ett svart hål. Håll i dig!' }
+  { id: 'virvel2', p: 'virvel', name: 'Monstret', bil: 'monster', L: 10, typ: 'tid', len: 900, regel: {}, text: 'Fyra motorer, sex traktorhjul och ett svart hål. Håll i dig!' },
+  { id: 'tivoli1', p: 'tivoli', name: 'Kanonkulan', bil: 'kula', L: 10, typ: 'tid', len: 900, regel: { g: 0.8 }, text: 'Ballonger i taket och bollar till hjul. In i kanonen och flyg!' },
+  { id: 'tivoli2', p: 'tivoli', name: 'Sista föreställningen', bil: 'final', L: 10, typ: 'konst', len: 1700, regel: { tid: 90 }, text: 'Fyrverkerier på taket och orgeln på högsta volym. Bjud på en show!' }
 ];
 // Gränserna är satta efter testföraren i test/kontrakt.js: tre stjärnor är ungefär dess bästa körning.
 const GRANS = {
   moon1: [0, 82, 71], moon2: [60, 130, 220], mars1: [340, 440, 520], mars2: [0, 88, 74], europa1: [80, 200, 340], europa2: [0, 88, 72], io1: [0, 86, 69], io2: [250, 550, 950], djungel1: [450, 580, 675], djungel2: [0, 98, 87],
-  titan1: [0, 80, 62], titan2: [330, 410, 445], balte1: [0, 90, 76], balte2: [650, 950, 1250], ocea1: [480, 600, 685], ocea2: [0, 102, 92], klock1: [40, 70, 105], klock2: [0, 108, 90], virvel1: [900, 1250, 1500], virvel2: [0, 100, 79]
+  titan1: [0, 80, 62], titan2: [330, 410, 445], balte1: [0, 90, 76], balte2: [650, 950, 1250], ocea1: [480, 600, 685], ocea2: [0, 102, 92], klock1: [40, 70, 105], klock2: [0, 108, 90], virvel1: [900, 1250, 1500], virvel2: [0, 100, 79], tivoli1: [0, 148, 128], tivoli2: [250, 420, 580]
 };
 K.forEach((k, i) => { k.seed = 900 + i * 13; k.st = GRANS[k.id] || (k.typ === 'tid' ? [0, 90, 75] : k.typ === 'konst' ? [50, 120, 200] : [200, 350, 500]); });
 // Antal stjärnor för en körd runda.

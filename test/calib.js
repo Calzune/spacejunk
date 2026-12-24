@@ -15,7 +15,8 @@ Object.assign(B, {
   panna: [...bas, b('fjader', 1, 3), b('fjader', 7, 3), b('panna', 1, 4), b('panna', 7, 4), b('paraply', 6, 1)], boll: [...bas, b('vinge', 6, 1), b('boll', 1, 3), b('boll', 6, 3)],
   ring: [...bas, b('ring', 0, 2), b('ring', 6, 1), b('flakt', 2, 1), b('grov', 1, 3), b('grov', 6, 3)], sol: [...bas, b('magnet', 4, 3), b('sol', 6, 1), b('grov', 1, 3), b('grov', 6, 3)],
   bal: [...bas, b('sol', 5, 1), b('ballong', 1, 1), b('ballong', 7, 1), b('sug', 5, 3), b('grov', 1, 3), b('grov', 6, 3)], kugg: [...bas, b('ballong', 1, 1), b('dom', 4, 3), b('flakt', 2, 1), b('fjader', 1, 3), b('fjader', 7, 3), b('kugg', 1, 4), b('kugg', 7, 4)],
-  mikro: [b('mikro', 1, 2), b('mikro', 2, 2), b('batteri', 3, 2), b('stol', 4, 2), b('motor', 6, 2), b('motor', 7, 2), b('svang', 3, 1), b('borr', 8, 2, 0), b('cykel', 7, 0), b('ballong', 1, 1), b('ballong', 2, 1), b('grov', 1, 3), b('grov', 6, 3)]
+  mikro: [b('mikro', 1, 2), b('mikro', 2, 2), b('batteri', 3, 2), b('stol', 4, 2), b('motor', 6, 2), b('motor', 7, 2), b('svang', 3, 1), b('borr', 8, 2, 0), b('cykel', 7, 0), b('ballong', 1, 1), b('ballong', 2, 1), b('grov', 1, 3), b('grov', 6, 3)],
+  tivoli: [b('mikro', 1, 2), b('mikro', 2, 2), b('batteri', 3, 2), b('stol', 4, 2), b('motor', 6, 2), b('motor', 7, 2), b('svang', 3, 1), b('borr', 8, 2, 0), b('cykel', 7, 0), b('fyrv', 1, 1), b('orgel', 2, 1), b('grov', 1, 3), b('grov', 6, 3)]
 });
 module.exports = { B };
 if (require.main === module) {

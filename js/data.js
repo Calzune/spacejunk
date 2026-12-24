@@ -72,10 +72,14 @@ const PARTS = {
             info: 'Rymmer nästan dubbelt så mycket energi som ett bilbatteri.', up: 'Mer energi' },
   cykel:  { name: 'Motionscykel', w: 1, h: 2, kind: 'solid', mass: 13, hp: 80, th: 3.8, base: 3600,
             info: 'Trampar in ström medan bilen rullar. Mest när du släpper gasen.', up: 'Laddar snabbare' },
+  fyrv:   { name: 'Fyrverkeritårta', w: 1, h: 1, kind: 'solid', mass: 9, hp: 55, th: 3.4, base: 4800,
+            info: 'Tre raketer per runda. Tryck på knappen, så får bilen en rejäl knuff framåt!', up: 'Hårdare knuff' },
+  orgel:  { name: 'Tivoliorgel', w: 1, h: 1, kind: 'solid', mass: 12, hp: 60, th: 3.4, base: 4400,
+            info: 'Spelar upp när du gör konster. Varje konst ger mer skrot.', up: 'Ännu mer för konster' },
   last:   { name: 'Kylskåp', w: 1, h: 2, kind: 'solid', mass: 26, hp: 60, th: 2.6, one: true, cargo: true,
             info: 'Frakt till uppdragen. Ta med det på bilen och tappa det inte på vägen.' }
 };
-const ORDER = ['stol', 'ram', 'kil', 'batteri', 'motor', 'latt', 'fjader', 'grov', 'svang', 'slack', 'borr', 'dubb', 'skida', 'panna', 'paraply', 'boll', 'vinge', 'ring', 'flakt', 'sol', 'magnet', 'ballong', 'sug', 'dom', 'kugg', 'mikro', 'cykel', 'last'];
+const ORDER = ['stol', 'ram', 'kil', 'batteri', 'motor', 'latt', 'fjader', 'grov', 'svang', 'slack', 'borr', 'dubb', 'skida', 'panna', 'paraply', 'boll', 'vinge', 'ring', 'flakt', 'sol', 'magnet', 'ballong', 'sug', 'dom', 'kugg', 'mikro', 'cykel', 'fyrv', 'orgel', 'last'];
 const START_INV = { stol: 1, ram: 4, kil: 1, batteri: 1, motor: 1, latt: 3, last: 1 };
 const START_BUILD = [
   { t: 'batteri', c: 3, r: 2, rot: 0 }, { t: 'stol', c: 4, r: 2, rot: 0 }, { t: 'motor', c: 6, r: 2, rot: 0 },
@@ -112,7 +116,10 @@ const PAINTS = {
   mahogny:{ name: 'Mahogny', a: '#8a3a24', b: '#4a1c14' },
   svart:  { name: 'Svart hål', a: '#1c1828', b: '#ff8a2a' },
   norrsken:{ name: 'Norrsken', a: '#3affb0', b: '#5a3ad8' },
-  supernova:{ name: 'Supernova', a: '#ffd84a', b: '#e02a8a' }
+  supernova:{ name: 'Supernova', a: '#ffd84a', b: '#e02a8a' },
+  karusell:{ name: 'Karusell', a: '#e8384a', b: '#f6e6c8' },
+  sockervadd:{ name: 'Sockervadd', a: '#ff9ad0', b: '#8ad8ff' },
+  kvall:  { name: 'Kvällsljus', a: '#2a2470', b: '#ffc93e' }
 };
 
 // Uppdragen prövas efter varje runda. s = rundans statistik.
@@ -219,9 +226,19 @@ const PLANETS = {
       { id: 'b', text: 'Åk genom fem portaler i samma runda', pay: 12000, test: s => s.portals >= 5 },
       { id: 'c', text: 'Hoppa 40 meter i ett enda hopp', pay: 12000, test: s => s.jump >= 40 }],
     paint: 'svart', medals: { tid: [0, 360, 300], konst: [250, 550, 950], mutt: [50, 70, 90] }, set: 'supernova'
+  },
+  tivoli: {
+    name: 'Tivolit', g: 4.7, air: 1, len: 2800, cell: 5, mult: 7, surf: 'sten', seed: 64, d0: 0.8, d1: 1.35, need: 'virvel',
+    tag: 'Kanoner och hoppborgar',
+    wrecks: [{ t: 'fyrv' }, { t: 'orgel' }, { paint: 'sockervadd' }],
+    missions: [
+      { id: 'a', text: 'Frakta kylskåpet 1 200 meter', pay: 18000, test: s => s.cargoDist >= 1200 },
+      { id: 'b', text: 'Skjut iväg dig med fyra kanoner i samma runda', pay: 16000, test: s => s.shots >= 4 },
+      { id: 'c', text: 'Gör fem volter i samma runda', pay: 16000, test: s => s.flips >= 5 }],
+    paint: 'karusell', medals: { tid: [0, 410, 340], konst: [700, 1400, 2200], mutt: [50, 70, 90] }, set: 'kvall'
   }
 };
-const PLANET_ORDER = ['moon', 'mars', 'europa', 'io', 'djungel', 'titan', 'balte', 'ocea', 'klock', 'virvel'];
+const PLANET_ORDER = ['moon', 'mars', 'europa', 'io', 'djungel', 'titan', 'balte', 'ocea', 'klock', 'virvel', 'tivoli'];
 
 // ---------- specialare ----------
 // På nivå 5 väljer man en av två. På nivå 10 får man båda. fx är vad som multipliceras.
@@ -237,7 +254,8 @@ const SPEC = {
   paraply: [eff('Stormparaply', 'Bromsar fallet 40 % mer', 1.4), plat], vinge: [eff('Förlängd bräda', '25 % mer lyft', 1.25), light], ring: [eff('Extra luft', 'Bär 50 % mer', 1.5), plat],
   flakt: [eff('Turbinblad', 'Blåser 35 % hårdare', 1.35), { name: 'Lågfart', text: 'Drar 50 % mindre energi', fx: { eco: 0.5 } }], magnet: [eff('Elektromagnet', 'Drar 40 % hårdare', 1.4), light], sol: [eff('Spegelglas', 'Laddar 40 % snabbare', 1.4), { name: 'Härdat glas', text: 'Tål tre gånger så mycket', fx: { hp: 3 } }],
   ballong: [eff('Helium', 'Lyfter 35 % mer', 1.35), { name: 'Tjockt gummi', text: 'Tål tre gånger så mycket', fx: { hp: 3 } }], sug: [eff('Lång slang', 'Når 50 % längre', 1.5), light], dom: [eff('Hydraulik', 'Hoppar 35 % högre', 1.35), { name: 'Snålt oljat', text: 'Drar 60 % mindre energi', fx: { eco: 0.4 } }],
-  mikro: [{ name: 'Popcornläge', text: '20 % mer energi', fx: { energy: 1.2 } }, plat], cykel: [eff('Spurtläge', 'Laddar 40 % snabbare', 1.4), light]
+  mikro: [{ name: 'Popcornläge', text: '20 % mer energi', fx: { energy: 1.2 } }, plat], cykel: [eff('Spurtläge', 'Laddar 40 % snabbare', 1.4), light],
+  fyrv: [eff('Extra krut', 'Knuffar 30 % hårdare', 1.3), { name: 'Extra raket', text: 'En raket till per runda', fx: { antal: 4 / 3 } }], orgel: [eff('Fler pipor', 'Ger 40 % mer', 1.4), light]
 };
 // Vilken man har valt till varje del: 0, 1 eller inget. Appen fyller i det från sparningen.
 const SPECV = {}, specs = (t, l) => !SPEC[t] || l < SPECLV ? [] : l >= SPEC2 ? [0, 1] : SPECV[t] === 0 || SPECV[t] === 1 ? [SPECV[t]] : [];
@@ -337,7 +355,7 @@ function gain(t, l, surf = 'sten', build = [], lvl = {}) {
   const d = PARTS[t], out = [], ef = x => boost(t, x, 'eff'), n = (v, k = 0) => v.toFixed(k).replace('.', ','), row = (name, f, k = 0, u = '') => out.push([name, n(f(l), k) + u, n(f(l + 1), k) + u]), whole = (name, key, div, u, k = 0) => { if (!build.some(p => p.t === t)) return; const a = summary(build, lvl)[key], b = summary(build, { ...lvl, [t]: l + 1 })[key]; out.push([name, n(a / div, k) + u, n(b / div, k) + u]); };
   if (d.energy) { row('Energi', x => energyOf(t, x), 1); whole('I hela bygget', 'energy', 1, ''); } if (t === 'motor') { row('Kraft', x => motorPower(x) / 1000, 1, ' kW'); whole('I hela bygget', 'power', 1000, ' kW', 1); }
   if (d.grip) row(surf === 'is' ? 'Fäste på is' : surf === 'sand' ? 'Fäste i sand' : 'Fäste på sten', x => d.grip[surf] * (1 + 0.06 * x) * boost(t, x, 'grip') * 100); if (t === 'skida') row('Friktion', x => 3.5 * slide(x) / ef(x), 1); if (t === 'svang') row('Vridkraft i luften', x => 100 * (1 + 0.18 * x) * ef(x), 0, ' %');
-  if (t === 'slack') { row('Knuff', x => 420 * (1 + 0.12 * x) * ef(x), 0, ' N'); row('Drar energi', x => 3 * (1 - 0.06 * x) * boost(t, x, 'eco'), 1); } if (t === 'borr') row('Borrfart', x => 100 * (1 + 0.25 * x) * ef(x), 0, ' %'); if (t === 'fjader') row('Tål landning', x => 100 * (1.45 + 0.08 * x) * ef(x), 0, ' %'); if (t === 'vinge') row('Lyftkraft', x => 100 * (1 + 0.14 * x) * ef(x), 0, ' %'); if (t === 'paraply') row('Bromsar fallet', x => 100 * (1 + 0.12 * x) * ef(x), 0, ' %'); if (d.float) row('Bär i vatten', x => floats(t, x), 0, ' kg'); if (t === 'flakt') row('Drag', x => 95 * (1 + 0.14 * x) * ef(x), 0, ' N'); if (t === 'magnet') row('Dragkraft', x => 260 * (1 + 0.16 * x) * ef(x), 0, ' N'); if (t === 'sol') row('Laddar', x => 240 * (1 + 0.16 * x) * ef(x), 0, ' W'); if (t === 'ballong') row('Lyfter', lift, 0, ' kg'); if (t === 'sug') row('Räckvidd', suck, 1, ' m'); if (t === 'dom') row('Hopp', hop, 1, ' m'); if (t === 'cykel') row('Laddar', x => pedal(x), 0, ' W'); if (out.length < 2) row('Tålighet', x => d.hp * (1 + 0.2 * x) * boost(t, x, 'hp')); return out.slice(0, 2);
+  if (t === 'slack') { row('Knuff', x => 420 * (1 + 0.12 * x) * ef(x), 0, ' N'); row('Drar energi', x => 3 * (1 - 0.06 * x) * boost(t, x, 'eco'), 1); } if (t === 'borr') row('Borrfart', x => 100 * (1 + 0.25 * x) * ef(x), 0, ' %'); if (t === 'fjader') row('Tål landning', x => 100 * (1.45 + 0.08 * x) * ef(x), 0, ' %'); if (t === 'vinge') row('Lyftkraft', x => 100 * (1 + 0.14 * x) * ef(x), 0, ' %'); if (t === 'paraply') row('Bromsar fallet', x => 100 * (1 + 0.12 * x) * ef(x), 0, ' %'); if (d.float) row('Bär i vatten', x => floats(t, x), 0, ' kg'); if (t === 'flakt') row('Drag', x => 95 * (1 + 0.14 * x) * ef(x), 0, ' N'); if (t === 'magnet') row('Dragkraft', x => 260 * (1 + 0.16 * x) * ef(x), 0, ' N'); if (t === 'sol') row('Laddar', x => 240 * (1 + 0.16 * x) * ef(x), 0, ' W'); if (t === 'ballong') row('Lyfter', lift, 0, ' kg'); if (t === 'sug') row('Räckvidd', suck, 1, ' m'); if (t === 'dom') row('Hopp', hop, 1, ' m'); if (t === 'cykel') row('Laddar', x => pedal(x), 0, ' W'); if (t === 'fyrv') row('Knuff', x => knuff(x) * 3.6, 0, ' km/h'); if (t === 'orgel') row('Konster ger', x => spel(x) * 100, 0, ' % mer'); if (out.length < 2) row('Tålighet', x => d.hp * (1 + 0.2 * x) * boost(t, x, 'hp')); return out.slice(0, 2);
 }
 // Hela bygget spegelvänt eller flyttat. null om det inte får plats.
 const FLIP = { kil: [3, 2, 1, 0], slack: [2, 1, 0, 3], borr: [2, 1, 0, 3], flakt: [2, 1, 0, 3] };
@@ -348,9 +366,11 @@ const floats = (t, l = 0) => { const d = PARTS[t]; return d.float ? d.float * (1
 const motorPower = l => 2000 * (1 + 0.13 * l) * boost('motor', l, 'power'), energyOf = (t, l) => PARTS[t].energy * (1 + ELVL * l) * boost(t, l, 'energy');
 // Kilo som ballongerna lyfter, meter som dammsugaren når, meter som domkraften hoppar, watt från motionscykeln, skidans friktion.
 const lift = l => 15 * (1 + 0.1 * l) * boost('ballong', l, 'eff'), suck = l => (3.4 + 0.35 * l) * boost('sug', l, 'eff'), hop = l => (1.1 + 0.13 * l) * boost('dom', l, 'eff'), pedal = l => 900 * (1 + 0.16 * l) * boost('cykel', l, 'eff'), slide = l => l <= 5 ? 1 - 0.12 * l : 0.4 * Math.pow(0.88, l - 5);
+// Fartökningen från en fyrverkeriraket, och hur mycket mer konsterna ger med orgeln.
+const knuff = l => (5 + 0.3 * l) * boost('fyrv', l, 'eff'), spel = l => (0.4 + 0.08 * l) * boost('orgel', l, 'eff');
 const ELVL = 0.4; // så mycket mer energi per nivå
 
-G.MS = Object.assign(G.MS || {}, { CELL, COLS, ROWS, MAXLVL, GRID, REACH, reach, setGrid, floats, SPEC, SPECV, SPECLV, SPEC2, specs, boost, energyOf, lift, suck, hop, pedal, slide, PARTS, ORDER, START_INV, START_BUILD, PAINTS, PLANETS, PLANET_ORDER,
+G.MS = Object.assign(G.MS || {}, { CELL, COLS, ROWS, MAXLVL, GRID, REACH, reach, setGrid, floats, SPEC, SPECV, SPECLV, SPEC2, specs, boost, energyOf, lift, suck, hop, pedal, slide, knuff, spel, PARTS, ORDER, START_INV, START_BUILD, PAINTS, PLANETS, PLANET_ORDER,
   gain, mirror, shift, upPrice: up, buyPrice: buy, cellsOf, headCells, occupancy, neighbours, supports, connected, fits, check, summary, motorPower, ELVL, key });
 if (typeof module !== 'undefined') module.exports = G.MS;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

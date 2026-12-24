@@ -69,7 +69,7 @@ button.pl{transition:transform .06s}button.pl:active{transform:translateY(.12em)
 .pedal{position:absolute;width:6.9em;height:6.9em;bottom:.8em;background:var(--ped-gas) center/100% 100%;display:grid;place-items:center;transition:transform .06s;will-change:transform;color:#241014}.pedal .ic{width:1.9em;height:1.9em}
 .pedal.on{transform:perspective(20em) rotateX(16deg) translateY(.25em) scale(.965)}
 #brake i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:400 1.15em/1 Stencil,Saira,sans-serif;color:#fff;background:var(--red);border:.16em solid var(--ol);padding:.3em .4em;opacity:0}#brake.dead i{opacity:1}#brake.dead::after{content:"";position:absolute;inset:-.35em;border:.32em solid var(--red);border-radius:1em;animation:pu .7s infinite alternate}@keyframes pu{from{opacity:.15;transform:scale(.97)}to{opacity:1;transform:scale(1.03)}}
-#gas{right:1em}#brake{left:1em;background-image:var(--ped-brake)}#boost{left:8.3em;width:5.7em;height:5.7em;background-image:var(--ped-boost)}
+#gas{right:1em}#brake{left:1em;background-image:var(--ped-brake)}#boost{left:8.3em;width:5.7em;height:5.7em;background-image:var(--ped-boost)}#boost[data-n]::after{content:attr(data-n);position:absolute;right:.1em;top:.05em;min-width:1.55em;height:1.55em;line-height:1.5em;border-radius:1em;background:#ffc53d;border:.14em solid #231a2b;color:#231a2b;font-weight:700;text-align:center}#boost.tom{opacity:.45}
 #dash{position:absolute;left:50%;bottom:0;width:18.5em;height:7em;transform:translateX(-50%);pointer-events:none}
 #dial{position:absolute;left:50%;top:0;width:5.6em;height:5.6em;margin-left:-2.8em;z-index:0}
 #needle{position:absolute;left:50%;top:0;width:5.6em;height:5.6em;margin-left:-2.8em;will-change:transform;transform:rotate(-128deg)}
