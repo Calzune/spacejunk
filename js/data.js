@@ -128,7 +128,7 @@ const PLANETS = {
     paint: 'kobolt', medals: { tid: [0, 200, 165], konst: [150, 350, 600], mutt: [50, 75, 95] }, set: 'koppar'
   },
   io: {
-    name: 'Io', g: 4.6, air: 0.7, len: 1200, cell: 17, mult: 2.5, surf: 'sten', seed: 11, d0: 0.4, d1: 0.95, need: 'europa',
+    name: 'Io', g: 4.6, air: 0.7, len: 1400, cell: 18, mult: 2.5, surf: 'sten', seed: 11, d0: 0.4, d1: 0.95, need: 'europa',
     tag: 'Lava, aska och gejsrar',
     wrecks: [{ t: 'panna' }, { t: 'paraply' }, { paint: 'aska' }],
     missions: [
@@ -138,7 +138,7 @@ const PLANETS = {
     paint: 'lava', medals: { tid: [0, 210, 175], konst: [120, 280, 500], mutt: [50, 75, 95] }, set: 'svavel'
   },
   djungel: {
-    name: 'Lyra', g: 5.2, air: 1, len: 1400, cell: 16, mult: 3, surf: 'sand', seed: 14, d0: 0.45, d1: 1, need: 'io',
+    name: 'Lyra', g: 5.2, air: 1, len: 1600, cell: 20, mult: 3, surf: 'sand', seed: 14, d0: 0.45, d1: 1, need: 'io',
     tag: 'Studssvampar och hängbroar',
     wrecks: [{ t: 'boll' }, { t: 'vinge' }, { paint: 'orkide' }],
     missions: [
@@ -148,7 +148,7 @@ const PLANETS = {
     paint: 'djungel', medals: { tid: [0, 235, 195], konst: [150, 350, 650], mutt: [50, 75, 95] }, set: 'papegoja'
   },
   titan: {
-    name: 'Titan', g: 3.2, air: 1.7, sun: 0.5, len: 1500, cell: 9, mult: 3.5, surf: 'sand', seed: 9, d0: 0.45, d1: 1, need: 'djungel',
+    name: 'Titan', g: 3.2, air: 1.7, sun: 0.5, len: 1600, cell: 7, mult: 3.5, surf: 'sand', seed: 9, d0: 0.45, d1: 1, need: 'djungel',
     tag: 'Dimma och metansjöar',
     wrecks: [{ t: 'ring' }, { t: 'flakt' }, { paint: 'petrol' }],
     missions: [
@@ -158,7 +158,7 @@ const PLANETS = {
     paint: 'barnsten', medals: { tid: [0, 260, 215], konst: [180, 400, 750], mutt: [50, 75, 95] }, set: 'dimma'
   },
   balte: {
-    name: 'Skrotbältet', g: 2.2, air: 0.35, len: 1600, cell: 12, mult: 4, surf: 'sten', seed: 23, d0: 0.35, d1: 0.9, need: 'titan',
+    name: 'Skrotbältet', g: 2.2, air: 0.35, len: 1800, cell: 12, mult: 4, surf: 'sten', seed: 23, d0: 0.35, d1: 0.9, need: 'titan',
     tag: 'Hål utan botten, nästan tyngdlöst',
     wrecks: [{ t: 'magnet' }, { t: 'sol' }, { paint: 'natt' }],
     missions: [
