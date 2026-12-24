@@ -41,7 +41,7 @@
     <button id="brake" class="pedal" aria-label="Broms och back"><svg class="ic" viewBox="0 0 24 24"><use href="#i-brake"/></svg></button>
     <button id="boost" class="pedal" hidden aria-label="Brandsläckare"><svg class="ic" viewBox="0 0 24 24"><use href="#i-ext"/></svg></button>
     <button id="gas" class="pedal" aria-label="Gas"><svg class="ic" viewBox="0 0 24 24"><use href="#i-gas"/></svg></button>
-    <div id="dash"><svg id="dial" viewBox="0 0 100 100" aria-hidden="true"></svg><div class="pl steel board"><div class="pl screen lcd"><canvas id="strip2"></canvas><p id="dist"><b>0</b><span> / <span id="dlen">600</span> m</span></p></div></div></div>
+    <div id="dash"><svg id="dial" viewBox="0 0 100 100" aria-hidden="true"></svg><svg id="needle" viewBox="0 0 100 100" aria-hidden="true"></svg><div class="pl steel board"><div class="pl screen lcd"><canvas id="strip2"></canvas><p id="dist"><b>0</b><span> / <span id="dlen">600</span> m</span></p></div></div></div>
     <p id="toast" aria-live="polite"></p>
   </section>
 
@@ -49,6 +49,7 @@
   <section id="result" class="scr over" hidden></section>
   <section id="pause" class="scr over" hidden><div class="panel small pl frame"><h2>Paus</h2><button id="resume" class="cta pl brass">Fortsätt</button><button id="restart" class="plate pl steelp">Börja om</button><button id="giveup" class="plate pl steelp">Avsluta rundan</button></div></section>
   <section id="settings" class="scr over" hidden></section>
+  <p id="fps" hidden></p>
   <div id="load"><h1>Junk&shy;stronaut</h1><i><b></b></i><p>Letar reda på skiftnyckeln</p></div>
 </div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
