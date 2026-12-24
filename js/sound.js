@@ -30,6 +30,9 @@ const S = {
   smash() { hiss(0.3, 0.4, 2600, 0.8); [1900, 2400, 1500].forEach((f, i) => tone(f, 0.18, 'triangle', 0.07, f * 0.6, i * 0.03)); },
   wreck() { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.3, 'triangle', 0.2, f, i * 0.09)); }, flip() { tone(400, 0.25, 'triangle', 0.18, 1100); },
   over() { [392, 330, 262].forEach((f, i) => tone(f, 0.3, 'triangle', 0.16, f, i * 0.14)); }, win() { [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, 0.28, 'square', 0.07, f, i * 0.11)); },
+  // Det som hör till världarna efter Europa.
+  splash(k) { hiss(0.5, 0.18 + 0.3 * k, 900, 0.5); hiss(0.7, 0.1 + 0.14 * k, 2400, 0.7, 0.08); tone(150, 0.25, 'sine', 0.14 * k, 60); }, steam() { hiss(0.55, 0.16, 3200, 0.7); }, geyser() { hiss(1.4, 0.5, 700, 0.4); hiss(1.2, 0.22, 2600, 0.6, 0.05); tone(70, 0.9, 'sine', 0.22, 130); },
+  boing(v) { const k = Math.min(1, v / 14); tone(150 + 60 * k, 0.42, 'sine', 0.26, 520 + 260 * k); tone(300, 0.3, 'triangle', 0.07, 900, 0.03); }, sizzle() { hiss(0.22, 0.2, 4200, 0.9); }, gate() { [523, 784, 1047].forEach((f, i) => tone(f, 0.22, 'triangle', 0.18, f, i * 0.07)); }, level() { [392, 523, 659, 784, 1047, 1319].forEach((f, i) => { tone(f, 0.34, 'triangle', 0.16, f, i * 0.08); tone(f / 2, 0.3, 'square', 0.04, f / 2, i * 0.08); }); },
   tap() { tone(520, 0.05, 'square', 0.05, 420); }, place() { tone(180, 0.09, 'square', 0.12, 90); hiss(0.06, 0.2, 1800); }, no() { tone(160, 0.14, 'square', 0.08, 120); }, buy() { tone(660, 0.1, 'triangle', 0.16); tone(990, 0.22, 'triangle', 0.16, 990, 0.07); }
 };
 G.MS.snd = S;

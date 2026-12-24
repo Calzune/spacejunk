@@ -1,0 +1,61 @@
+// Förarens nivå, utseenden att låsa upp och bedrifter. Rör aldrig skärmen.
+(function (G) {
+'use strict';
+const MS = G.MS, { PLANET_ORDER } = MS;
+
+// ---------- nivåer ----------
+const TOP = 50, step = l => 70 + 32 * (l - 1), total = l => { let s = 0; for (let i = 1; i < l; i++) s += step(i); return s; };
+// Vilken nivå en viss erfarenhet ger, och hur långt det är till nästa.
+function level(xp) { let l = 1, s = 0; while (l < TOP && xp >= s + step(l)) { s += step(l); l++; } return { l, have: xp - s, need: l < TOP ? step(l) : 0, k: l < TOP ? (xp - s) / step(l) : 1 }; }
+const levelPay = l => 60 + 30 * l;
+// Erfarenhet för en runda. extra: poäng för fynd, uppdrag och medaljer.
+const runXp = (st, id, extra = 0) => Math.round(st.dist * 0.25 * (1 + 0.15 * Math.max(0, PLANET_ORDER.indexOf(id))) + Math.min(220, (st.trick || 0) * 0.15) + (st.goal ? 60 : 0) + extra);
+
+// ---------- utseenden ----------
+// lv: förarnivån som låser upp. bed: bedriften som låser upp.
+const LOOK = {
+  drakt: { name: 'Dräkt', items: [
+    { id: 'bla', name: 'Blå overall', lv: 1, a: '#2f6fb8', b: '#f0762c' }, { id: 'rod', name: 'Röd racer', lv: 2, a: '#c8322c', b: '#f6ecd8' }, { id: 'oliv', name: 'Mekaniker', lv: 5, a: '#6a7a3a', b: '#e8b43a' }, { id: 'vit', name: 'Astronaut', lv: 9, a: '#e8e6e2', b: '#3a78d8' },
+    { id: 'lila', name: 'Trollkarl', lv: 13, a: '#6a3ac0', b: '#ffd24a', mark: 'prick' }, { id: 'rosa', name: 'Pyjamas', lv: 17, a: '#f08ab0', b: '#fff2e0', mark: 'prick' }, { id: 'svart', name: 'Nattspanare', lv: 22, a: '#2a2834', b: '#4affc0' }, { id: 'bi', name: 'Bi', lv: 27, a: '#f2b420', b: '#2a2228', mark: 'rand' },
+    { id: 'lavad', name: 'Lavadykare', bed: 'gej20', a: '#5a1e1a', b: '#ff7a1e' }, { id: 'grod', name: 'Grodman', bed: 'sim500', a: '#1f8a5a', b: '#a8f04a', mark: 'prick' }, { id: 'guld', name: 'Guldkostym', lv: 40, a: '#e8b030', b: '#fff0b0', metal: 0.9, rough: 0.25 }, { id: 'krom', name: 'Kromad', bed: 'mal7', a: '#d8e2ee', b: '#5fe9ff', metal: 1, rough: 0.15 }] },
+  hjalm: { name: 'Hjälm', items: [
+    { id: 'koppar', name: 'Koppar', lv: 1, a: '#d67c40', b: '#35e6ff', metal: 0.85, rough: 0.3 }, { id: 'stal', name: 'Stål', lv: 3, a: '#9aa6b8', b: '#ffb43a', metal: 0.7, rough: 0.35 }, { id: 'brand', name: 'Brandkår', lv: 7, a: '#d8382c', b: '#fff0a0', metal: 0.1, rough: 0.3, kam: 1 }, { id: 'mint', name: 'Mint', lv: 11, a: '#45bfa9', b: '#ff8ad0', metal: 0.1, rough: 0.35 },
+    { id: 'natt', name: 'Svart visir', lv: 15, a: '#26242e', b: '#ff3a3a', metal: 0.5, rough: 0.3 }, { id: 'is', name: 'Isblå', lv: 20, a: '#a8e4f4', b: '#e8ffff', metal: 0.3, rough: 0.1 }, { id: 'lila', name: 'Violett', lv: 25, a: '#8a3ad8', b: '#8aff5a', metal: 0.5, rough: 0.25, fena: 1 }, { id: 'guld', name: 'Guld', lv: 33, a: '#ffcb45', b: '#ffffff', metal: 1, rough: 0.18, kam: 1 }, { id: 'tomrum', name: 'Tomrum', bed: 'hal30', a: '#141428', b: '#c84aff', metal: 0.8, rough: 0.15, fena: 1 }] },
+  duk: { name: 'Halsduk', items: [
+    { id: 'rod', name: 'Röd', lv: 1, a: '#e2453a' }, { id: 'gul', name: 'Gul', lv: 4, a: '#f4c63a' }, { id: 'gron', name: 'Grön', lv: 6, a: '#4ab84a' }, { id: 'rand', name: 'Randig', lv: 10, a: '#e2453a', b: '#fff2e0' }, { id: 'lila', name: 'Lila', lv: 14, a: '#8a4fd8' }, { id: 'svens', name: 'Blågul', lv: 18, a: '#2a6ad0', b: '#ffd23a' }, { id: 'neon', name: 'Neon', lv: 24, a: '#4affc0', glow: 1.3 }, { id: 'eld', name: 'Glödande', lv: 30, a: '#ff6a1e', b: '#ffc83a', glow: 1.6 }] },
+  skick: { name: 'Bilens skick', items: [
+    { id: 'org', name: 'Välanvänd', lv: 1, a: '#c98336', b: '#8c98a8' }, { id: 'ny', name: 'Nypolerad', lv: 8, a: '#f0b060', b: '#dfe6ee', wear: 1 }, { id: 'rost', name: 'Rosthög', lv: 12, a: '#8a4a24', b: '#5a2e1a', wear: -0.17 }, { id: 'koppar', name: 'Kopparslagare', lv: 16, a: '#e07a48', b: '#a04a26', k: 1, wear: 0.3 }, { id: 'svart', name: 'Svart stål', lv: 21, a: '#3a3a48', b: '#1a1a22', k: 1, wear: 0.4 },
+    { id: 'krom', name: 'Kromad', lv: 28, a: '#eef4fa', b: '#a8b4c4', k: 1, wear: 1 }, { id: 'guld', name: 'Guldig', lv: 36, a: '#ffc93e', b: '#b87a14', k: 1, wear: 1 }, { id: 'regn', name: 'Oljeskimmer', bed: 'km100', a: '#c84aff', b: '#4affc0', k: 2, wear: 1 }] },
+  spar: { name: 'Hjulspår', items: [
+    { id: 'damm', name: 'Vanligt damm', lv: 1, a: '#d8b090', b: '#a88468' }, { id: 'gnist', name: 'Gnistor', lv: 6, a: '#ffc040', b: '#ff7a1e' }, { id: 'konf', name: 'Konfetti', lv: 12, a: '#e2453a', b: '#37c48b' }, { id: 'bubb', name: 'Bubblor', lv: 16, a: '#8adcff', b: '#e8fbff' }, { id: 'eld', name: 'Eld', lv: 23, a: '#ff6a1e', b: '#ffe070' }, { id: 'stjarn', name: 'Stjärndamm', lv: 29, a: '#ffe89a', b: '#c8a0ff' }, { id: 'regnb', name: 'Regnbåge', lv: 38, a: '#ff5a5a', b: '#5a8aff' }] }
+};
+// Hattar som inte ligger i vrak låses upp av nivåer och bedrifter.
+const HATLV = { luva: { lv: 4 }, cowboy: { lv: 9 }, viking: { lv: 14 }, haj: { lv: 19 }, brod: { lv: 26 }, antenn: { lv: 32 }, vulkan: { bed: 'mal3' }, gloria: { bed: 'inf3000' } };
+const KINDS = Object.keys(LOOK), item = (k, id) => LOOK[k].items.find(i => i.id === id) || LOOK[k].items[0];
+const open = (q, lv, bed = []) => q.bed ? bed.includes(q.bed) : lv >= q.lv;
+const START_LOOK = Object.fromEntries(KINDS.map(k => [k, LOOK[k].items[0].id]));
+// Allt som låses upp av en bestämd nivå, eller av en bedrift.
+const gifts = (key, v) => [...KINDS.flatMap(k => LOOK[k].items.filter(i => i[key] === v && !(key === 'lv' && v === 1)).map(i => ({ kind: k, ...i }))), ...Object.keys(HATLV).filter(h => HATLV[h][key] === v).map(h => ({ kind: 'hatt', id: h, name: MS.HATS[h] }))];
+
+// ---------- bedrifter ----------
+// v(tot, S) är hur långt man kommit, n målet.
+const goals = S => PLANET_ORDER.filter(p => S.goal[p]).length, best = S => Math.max(0, ...Object.values((S.inf || {}).best || {}));
+const BED = [
+  { id: 'km1', name: 'Första kilometern', text: 'Kör 1 km sammanlagt', n: 1000, xp: 60, v: t => t.dist }, { id: 'km25', name: 'Långkörare', text: 'Kör 25 km sammanlagt', n: 25000, xp: 200, v: t => t.dist }, { id: 'km100', name: 'Rymdvandrare', text: 'Kör 100 km sammanlagt', n: 100000, xp: 600, v: t => t.dist },
+  { id: 'hopp40', name: 'Flygtur', text: 'Hoppa 40 m i ett hopp', n: 40, xp: 80, v: t => t.jump }, { id: 'hopp90', name: 'Långflygare', text: 'Hoppa 90 m i ett hopp', n: 90, xp: 250, v: t => t.jump }, { id: 'luft6', name: 'Tyngdlös', text: 'Sväva 6 sekunder i ett hopp', n: 6, xp: 150, v: t => t.maxAir },
+  { id: 'volt10', name: 'Snurrig', text: 'Gör 10 volter sammanlagt', n: 10, xp: 80, v: t => t.flips }, { id: 'volt150', name: 'Centrifug', text: 'Gör 150 volter sammanlagt', n: 150, xp: 300, v: t => t.flips }, { id: 'kombo5', name: 'Kombokung', text: 'Få en kombo på ×5', n: 5, xp: 150, v: t => t.combo },
+  { id: 'mutt1', name: 'Mutterjägare', text: 'Plocka 1 000 muttrar', n: 1000, xp: 120, v: t => t.nuts }, { id: 'kross100', name: 'Rivningsfirma', text: 'Krossa 100 hinder', n: 100, xp: 200, v: t => t.smash }, { id: 'kyl5', name: 'Flyttfirma', text: 'Frakta kylen 5 km', n: 5000, xp: 200, v: t => t.cargo },
+  { id: 'hel600', name: 'Varsam', text: 'Kör 600 m utan att tappa en del', n: 600, xp: 150, v: t => t.clean }, { id: 'gej20', name: 'Ångkokt', text: 'Åk på 20 gejsrar', n: 20, xp: 200, v: t => t.gey }, { id: 'studs50', name: 'Studsboll', text: 'Studsa på 50 svampar', n: 50, xp: 200, v: t => t.boun },
+  { id: 'sim500', name: 'Kapten', text: 'Flyt 500 meter på Titan', n: 500, xp: 200, v: t => t.swim }, { id: 'hal30', name: 'Tomrumshoppare', text: 'Hoppa över 30 hål i Skrotbältet', n: 30, xp: 250, v: t => t.gaps }, { id: 'dag7', name: 'Stammis', text: 'Spela sju olika dagar', n: 7, xp: 200, v: t => t.days },
+  { id: 'mal3', name: 'Utforskare', text: 'Nå målet i tre världar', n: 3, xp: 250, v: (t, S) => goals(S) }, { id: 'mal7', name: 'Rymdmästare', text: 'Nå målet i alla världar', n: 7, xp: 800, v: (t, S) => goals(S) }, { id: 'saml14', name: 'Samlare', text: 'Hitta 14 samlarsaker', n: 14, xp: 250, v: (t, S) => PLANET_ORDER.reduce((s, p) => s + S.finds[p].length, 0) },
+  { id: 'guld7', name: 'Medaljör', text: 'Ta sju guldmedaljer', n: 7, xp: 300, v: (t, S) => PLANET_ORDER.reduce((s, p) => s + Object.values(S.medal[p]).filter(r => r === 3).length, 0) }, { id: 'inf1000', name: 'Utan slut', text: 'Nå 1 000 m i oändligt läge', n: 1000, xp: 250, v: (t, S) => best(S) }, { id: 'inf3000', name: 'Bortom kartan', text: 'Nå 3 000 m i oändligt läge', n: 3000, xp: 700, v: (t, S) => best(S) }
+];
+const TOT = { sum: { dist: 'dist', flips: 'flips', nuts: 'nuts', smash: 'smashed', cargo: 'cargoDist', gey: 'geysers', boun: 'bounces', swim: 'swim', gaps: 'gaps' }, max: { jump: 'jump', maxAir: 'maxAir', combo: 'combo', clean: 'cleanDist' } }, TOTS = [...Object.keys(TOT.sum), ...Object.keys(TOT.max), 'days'];
+// Räknar in en runda i summorna.
+function addTot(t, st) { for (const k in TOT.sum) t[k] = (t[k] || 0) + Math.max(0, st[TOT.sum[k]] || 0); for (const k in TOT.max) t[k] = Math.max(t[k] || 0, st[TOT.max[k]] || 0); return t; }
+// Bedrifter som blivit klara men inte är bokförda än.
+const newBed = S => BED.filter(b => !S.bed.includes(b.id) && b.v(S.tot, S) >= b.n);
+
+Object.assign(MS, { TOPLVL: TOP, level, levelXp: total, levelPay, runXp, LOOK, LOOK_KINDS: KINDS, lookItem: item, lookOpen: open, START_LOOK, HATLV, gifts, BED, TOTS, addTot, newBed });
+if (typeof module !== 'undefined') module.exports = MS;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
