@@ -1,0 +1,36 @@
+// Allt ljud skapas här med Web Audio. Inga ljudfiler.
+(function (G) {
+'use strict';
+let ac = null, master, eng, engG, engF, eng2, rock, rockG, wind, windG, on = true, noise;
+function start() {
+  if (ac) { if (ac.state === 'suspended') ac.resume().catch(() => {}); return; }
+  const C = G.AudioContext || G.webkitAudioContext; if (!C) return;
+  try {
+    ac = new C(); master = ac.createGain(); master.gain.value = on ? 0.5 : 0; const cmp = ac.createDynamicsCompressor(); master.connect(cmp); cmp.connect(ac.destination);
+    noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    engG = ac.createGain(); engG.gain.value = 0; engF = ac.createBiquadFilter(); engF.type = 'lowpass'; engF.frequency.value = 500; eng = ac.createOscillator(); eng.type = 'sawtooth'; eng2 = ac.createOscillator(); eng2.type = 'square'; const g2 = ac.createGain(); g2.gain.value = 0.4;
+    eng.connect(engF); eng2.connect(g2); g2.connect(engF); engF.connect(engG); engG.connect(master); eng.frequency.value = 50; eng2.frequency.value = 25; eng.start(); eng2.start();
+    const loop = (f, q, type) => { const s = ac.createBufferSource(); s.buffer = noise; s.loop = true; const fl = ac.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = ac.createGain(); g.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(master); s.start(); return g; };
+    rockG = loop(1400, 0.6, 'bandpass'); windG = loop(420, 1.6, 'bandpass');
+  } catch (e) { ac = null; }
+}
+function tone(f, t, type = 'sine', v = 0.2, to = f, at = 0) { if (!ac || !on) return; const o = ac.createOscillator(), g = ac.createGain(), n = ac.currentTime + at; o.type = type; o.frequency.setValueAtTime(f, n); o.frequency.exponentialRampToValueAtTime(Math.max(20, to), n + t); g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(0.0008, n + t); o.connect(g); g.connect(master); o.start(n); o.stop(n + t + 0.02); }
+function hiss(t, v, f, q = 0.8, at = 0) { if (!ac || !on) return; const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(), n = ac.currentTime + at; s.buffer = noise; fl.type = 'bandpass'; fl.frequency.value = f; fl.Q.value = q; g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(0.0008, n + t); s.connect(fl); fl.connect(g); g.connect(master); s.start(n, Math.random() * 0.5); s.stop(n + t + 0.02); }
+let lastCoin = 0, coinN = 0, lastBump = 0;
+const S = {
+  start, set(v) { on = v; if (master) master.gain.value = v ? 0.5 : 0; },
+  engine(rev, load, live) { if (!ac) return; const n = ac.currentTime, f = 38 + rev * 105; eng.frequency.setTargetAtTime(f, n, 0.06); eng2.frequency.setTargetAtTime(f / 2, n, 0.06); engF.frequency.setTargetAtTime(260 + rev * 700 + load * 700, n, 0.08); engG.gain.setTargetAtTime(live ? 0.05 + load * 0.1 : 0, n, 0.08); },
+  rocket(v) { if (ac) rockG.gain.setTargetAtTime(v ? 0.35 : 0, ac.currentTime, 0.05); }, wind(v) { if (ac) windG.gain.setTargetAtTime(v * 0.3, ac.currentTime, 0.3); },
+  quiet() { S.engine(0, 0, false); S.rocket(0); S.wind(0); },
+  coin() { const t = performance.now(); coinN = t - lastCoin < 500 ? Math.min(9, coinN + 1) : 0; lastCoin = t; const f = 720 * Math.pow(1.06, coinN * 1.6); tone(f, 0.09, 'triangle', 0.16); tone(f * 1.5, 0.2, 'triangle', 0.13, f * 1.5, 0.05); },
+  cell() { [392, 523, 659, 784].forEach((f, i) => tone(f, 0.18, 'triangle', 0.17, f, i * 0.06)); },
+  bump(v) { const t = performance.now(); if (t - lastBump < 90) return; lastBump = t; const k = Math.min(1, v / 9); tone(95, 0.12, 'sine', 0.25 * k, 45); hiss(0.08, 0.16 * k, 320); },
+  crash(k) { hiss(0.35, 0.45 * k, 900, 0.5); tone(210, 0.25, 'square', 0.12 * k, 55); tone(640, 0.3, 'triangle', 0.1 * k, 380); },
+  lost() { hiss(0.4, 0.4, 1500, 0.7); [880, 610, 720].forEach((f, i) => tone(f, 0.16, 'square', 0.06, f * 0.7, i * 0.07)); },
+  smash() { hiss(0.3, 0.4, 2600, 0.8); [1900, 2400, 1500].forEach((f, i) => tone(f, 0.18, 'triangle', 0.07, f * 0.6, i * 0.03)); },
+  wreck() { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.3, 'triangle', 0.2, f, i * 0.09)); }, flip() { tone(400, 0.25, 'triangle', 0.18, 1100); },
+  over() { [392, 330, 262].forEach((f, i) => tone(f, 0.3, 'triangle', 0.16, f, i * 0.14)); }, win() { [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, 0.28, 'square', 0.07, f, i * 0.11)); },
+  tap() { tone(520, 0.05, 'square', 0.05, 420); }, place() { tone(180, 0.09, 'square', 0.12, 90); hiss(0.06, 0.2, 1800); }, no() { tone(160, 0.14, 'square', 0.08, 120); }, buy() { tone(660, 0.1, 'triangle', 0.16); tone(990, 0.22, 'triangle', 0.16, 990, 0.07); }
+};
+G.MS.snd = S;
+})(globalThis);

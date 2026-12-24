@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Junkstronaut</title>
+<meta name="claude:search" content="Junkstronaut är ett fysikspel i liggande läge för mobilen. Man bygger ett rymdfordon av hemskrot på ett rutnät, till exempel ett badkar, en tvättmaskin och en brandsläckare, och kör så långt man kan på Månen, Mars och Europa. Färgglad 2D från sidan, svenska texter, i samma genre som hill climb-spel och byggspel med rovers.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#231a2b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="c"></canvas>
+
+  <section id="garage" class="scr">
+    <header class="bar">
+      <div class="purse"><svg viewBox="0 0 24 24"><use href="#i-nut"/></svg><b id="skrot">0</b></div>
+      <div id="slots" class="seg" role="group" aria-label="Sparade byggen"></div>
+      <button id="undo" class="ib" aria-label="Ångra"><svg viewBox="0 0 24 24"><use href="#i-undo"/></svg></button>
+      <button id="paint" class="ib" aria-label="Byt färg"><i></i></button>
+      <span class="grow"></span>
+      <button id="toMap" class="plate"><span id="mapName">Månen</span><svg viewBox="0 0 24 24"><use href="#i-next"/></svg></button>
+      <button id="toSet" class="ib" aria-label="Inställningar"><svg viewBox="0 0 24 24"><use href="#i-gear"/></svg></button>
+    </header>
+    <aside id="stats"></aside>
+    <aside id="card" hidden></aside>
+    <div id="side"><p id="warn"></p><button id="go">Kör</button></div>
+    <div id="tray"><div id="strip"></div></div>
+  </section>
+
+  <section id="drive" class="scr" hidden>
+    <div class="tl"><button id="pauseB" class="ib" aria-label="Paus"><svg viewBox="0 0 24 24"><use href="#i-pause"/></svg></button><button id="againB" class="ib" aria-label="Börja om"><svg viewBox="0 0 24 24"><use href="#i-again"/></svg></button>
+      <div class="life"><svg viewBox="0 0 24 24"><use href="#i-helm"/></svg><i><b id="helm"></b></i></div><div class="life" id="cargo" hidden><svg viewBox="0 0 24 24"><use href="#i-fridge"/></svg><i><b id="cargoB"></b></i></div></div>
+    <div class="tr"><div class="purse"><svg viewBox="0 0 24 24"><use href="#i-nut"/></svg><b id="got">0</b></div><p id="dist"><b>0</b> m</p><p id="rec"></p></div>
+    <button id="boost" class="round" hidden aria-label="Brandsläckare"><svg viewBox="0 0 24 24"><use href="#i-ext"/></svg></button>
+    <button id="brake" class="round big" aria-label="Broms och back"><svg class="ic" viewBox="0 0 24 24"><use href="#i-brake"/></svg></button>
+    <button id="gas" class="round big" aria-label="Gas"><svg id="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><circle id="ringV" cx="50" cy="50" r="44" pathLength="100"/></svg><svg class="ic" viewBox="0 0 24 24"><use href="#i-gas"/></svg></button>
+    <p id="toast" aria-live="polite"></p>
+  </section>
+
+  <section id="map" class="scr over" hidden></section>
+  <section id="result" class="scr over" hidden></section>
+  <section id="pause" class="scr over" hidden><div class="panel small"><h2>Paus</h2><button id="resume" class="cta">Fortsätt</button><button id="restart" class="plate">Börja om</button><button id="giveup" class="plate">Avsluta rundan</button></div></section>
+  <section id="settings" class="scr over" hidden></section>
+  <canvas id="ghost" hidden></canvas>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-nut" viewBox="0 0 24 24"><path d="M12 1.8 20.8 7v10L12 22.2 3.2 17V7z" fill="#ffc53d" stroke="#231a2b" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.9" fill="#a8641a" stroke="#231a2b" stroke-width="2"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 4 3 9l5 5M4 9h10a6 6 0 0 1 0 12H9" class="ln"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 4 8 8-8 8" class="ln"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h2M11 17h9" class="ln"/><circle cx="15.5" cy="7" r="2.6" class="ln"/><circle cx="8.5" cy="17" r="2.6" class="ln"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" class="ln" stroke-width="4"/></symbol>
+  <symbol id="i-again" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.2-5.1M18 2v5.4h-5.4" class="ln"/></symbol>
+  <symbol id="i-helm" viewBox="0 0 24 24"><circle cx="12" cy="11" r="8.6" fill="#dea044" stroke="#231a2b" stroke-width="2"/><circle cx="14" cy="11" r="4.6" fill="#f2c39b" stroke="#231a2b" stroke-width="2"/><path d="M5 20.5h14" stroke="#231a2b" stroke-width="3.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-fridge" viewBox="0 0 24 24"><rect x="5.5" y="1.8" width="13" height="20" rx="2" fill="#a9dcd2" stroke="#231a2b" stroke-width="2"/><path d="M5.5 9h13M8.6 5v2M8.6 11.5v4" stroke="#231a2b" stroke-width="2"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><rect x="8" y="7" width="8.5" height="15" rx="3.6" fill="#e2453a" stroke="#231a2b" stroke-width="2"/><path d="M12 7V4.4M8 4.4h8M8 4.4C4.6 5 3.6 8 3.8 12" fill="none" stroke="#231a2b" stroke-width="2.2" stroke-linecap="round"/><path d="M8 13h8.5" stroke="#fbf4e4" stroke-width="3"/></symbol>
+  <symbol id="i-brake" viewBox="0 0 24 24"><path d="M13 5 6 12l7 7M20 5l-7 7 7 7" class="ln"/></symbol>
+  <symbol id="i-gas" viewBox="0 0 24 24"><path d="m11 5 7 7-7 7M4 5l7 7-7 7" class="ln"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10.5" rx="2" fill="currentColor"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10" class="ln"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="m4 12.5 5.2 5.2L20 6.6" class="ln" stroke-width="3.4"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 22V3h12l-3 4.5L18 12H6" class="ln" stroke-linejoin="round"/></symbol>
+</defs></svg>
+<script src="lib/planck.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/track.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/art.js"></script>
+<script src="js/world.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/drive.js"></script>
+<script src="js/garage.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
