@@ -9,6 +9,7 @@ Vanliga skript utan byggsteg, allt i `window.MS`. Ordningen i `index.html` spela
 | `js/sim.js` | Fysik och regler (Planck, 60 steg/s). `MS.Run`. Rör aldrig skärmen. |
 | `js/goals.js` | Dagens uppdrag, medaljer, samlarsaker, hattar och påfyllda vrak. Rör aldrig skärmen. |
 | `js/niva.js` | Förarnivåer, utseenden (`LOOK`), verktygsväggen (`VERK`) och bedrifter (`BED`). Rör aldrig skärmen. |
+| `js/kontrakt.js` | Kontrakten: lånebilar, regler och gränser för stjärnor. Rör aldrig skärmen. |
 | `js/gfx.js` | Renderare med egna material: scen → glöd → tuschkonturer → kantutjämning → skärm. Kvalitet 0–2 med `setQ`, upplösning med `setScale`. |
 | `js/parts3d.js` | Alla delar och föraren som 3D. `make`, `pose`, `icon`. |
 | `js/prylar.js` | Fler modeller: delar från Io och framåt, samlarsaker, hattar. |
@@ -40,6 +41,7 @@ Vanliga skript utan byggsteg, allt i `window.MS`. Ordningen i `index.html` spela
 - Batteriernas ljus på bilen och mätaren får samma färg av `MS.ui.segC`.
 - Sparningen heter `junkstronaut.v1` och tvättas i `valid()`. Nya fält måste läggas till där.
 - Ny värld: `PLANETS` och ordningen i `data.js`, bitarna i `track.js`, `FINDS` i `goals.js`, modellerna i `prylar.js`, `THEME[id]` och `REG.form/near/far/hill/sky[id]` i en naturfil, en rad i `liv.js` och en testkarta i `test/calib.js`. Mät innan den släpps.
+- Nytt kontrakt: en bil i `BIL`, en rad i `K` och gränser i `GRANS` i `kontrakt.js`. Kör `node test/kontrakt.js <id>` och sätt gränserna efter testföraren. `regel` går rakt in i `MS.Run`: `g` tyngd, `bat` batteri, `tid` sekunder.
 - Nytt utseende: en rad i `LOOK` i `niva.js`. Flaggor ritas i `FLAGG` och märken i `MARK` i `parts3d.js`, tutor i `horn` i `sound.js`.
 - Material i `parts3d.js` vars namn börjar på `d` (utom `dark`) är klistermärken på arket `SHEET`.
 - Slitagekanalen `aM[2]`: högt värde är rent, 0 är helt utan slitage.
@@ -52,5 +54,6 @@ Vanliga skript utan byggsteg, allt i `window.MS`. Ordningen i `index.html` spela
 - `node test/econ.js 1` spelar hela spelet och visar tempot. Kör den efter varje ändring av priser, energi eller banor.
 - `node test/econ.js 1 90 klock klock` spelar bara en värld, med ungefär de delar man har då. `TUNE='{"klock":{"cell":14}}'` provar andra värden utan att ändra i koden.
 - `node test/goals.js` provar uppdrag, medaljer, vrak och samlarsaker.
+- `node test/kontrakt.js` kör alla kontrakt och visar stjärnorna. Dela upp dem på flera körningar, alla på en gång tar några minuter.
 - `node test/verktyg.js` provar bärgningsarmen och räddningslinan på alla banor.
 - `tools/sheet.html?d=0` visar alla delar, `?p=1` samlarsaker och hattar, `?e=0.3` batterierna vid 30 %, `tools/scene.html?id=mars&x=200` en plats på en bana. `node tools/icon.js` ritar om ikonerna.

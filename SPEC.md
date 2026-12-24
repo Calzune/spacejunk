@@ -55,8 +55,9 @@ Dygn, väder, djur, åskådare och händelser i bakgrunden påverkar aldrig kör
 ## 5b. Att jobba mot
 
 - **Förarnivå:** 50 nivåer som låser upp hattar, dräkter, hjälmar, halsdukar, lack, märken, flaggor, tutor och hjulspår. Bara utseende.
-- **Bedrifter:** 36 stycken, en del ger utseenden som inte går att få på annat sätt.
+- **Bedrifter:** 38 stycken, en del ger utseenden som inte går att få på annat sätt.
 - **Verktygsväggen:** öppnas efter Europa. Muttermagnet, skrotvåg, kofot, kaffetermos, bärgningsarm och räddningslina köps för skrot och gäller i alla världar.
+- **Kontrakt:** 20 specialkörningar, två för varje klarad värld. Man lånar en färdig bil och kör en egen bana med egna regler (tyngd, batteri, tidsgräns). På tid, så långt som möjligt eller konstpoäng, med upp till tre stjärnor. Uppgraderingarna spelar ingen roll där.
 - **Medaljer:** fart, konster och muttrar i brons, silver och guld i varje värld. Gränserna står i `js/data.js` och är satta efter testföraren.
 - **Dagens uppdrag:** tre om dagen, minst ett går att klara i en enda runda. Bonus för alla tre. Svårigheten följer hur långt man kommit.
 - **Samling:** fyra prylar högt upp längs varje bana. De står på prishyllan bredvid pokalerna och går att ta fram och titta på. Fyra från samma värld ger en ny färg.

@@ -8,8 +8,8 @@ let EFF = 0.62;            // hur mycket av batteriet som blir rörelse
 const DIRS = [[1, 0], [0, -1], [-1, 0], [0, 1]]; // rot 0 höger, 1 ner, 2 vänster, 3 upp (y uppåt)
 
 class Run {
-  constructor({ build, planet, lvl = {}, track, have = [], free = false, verk = {} }) { // have: samlarsaker man redan har. free: provkörning, batteriet tar aldrig slut
-    this.free = free; this.P = MS.PLANETS[planet]; this.g = this.P.g; this.jumpT = 0; this.jacked = false; this.planet = planet; this.track = track; this.lvl = lvl;
+  constructor({ build, planet, lvl = {}, track, have = [], free = false, verk = {}, regel = {} }) { // have: samlarsaker man redan har. free: provkörning, batteriet tar aldrig slut
+    this.free = free; this.P = regel.g ? { ...MS.PLANETS[planet], g: MS.PLANETS[planet].g * regel.g } : MS.PLANETS[planet]; this.batK = regel.bat || 1; this.tidMax = regel.tid || 0; this.g = this.P.g; this.jumpT = 0; this.jacked = false; this.planet = planet; this.track = track; this.lvl = lvl;
     this.world = new pl.World({ gravity: V(0, -this.P.g) });
     this.t = 0; this.storm = 0; this.events = []; this.hits = []; this.loose = []; this.over = null; this.endT = 0;
     this.st = { dist: 0, coins: 0, flips: 0, maxAir: 0, broken: 0, smashed: 0, regen: 0, maxV: 0, clean: true, dist250clean: false, cleanDist: 0,
@@ -81,7 +81,7 @@ class Run {
       p.joint = this.world.createJoint(new pl.WheelJoint({ enableMotor: true, maxMotorTorque: 0, motorSpeed: 0, frequencyHz: soft ? 2.7 : 5.5, dampingRatio: soft ? 0.75 : 0.8 }, this.chassis, bd, bd.getPosition(), V(-p.dir[0], -p.dir[1])));
       this.wheels.push(p);
     }
-    this._totals(); this.E = this.cap;
+    this._totals(); this.E = this.cap; this.left = this.tidMax;
   }
   _fix(body, p) {
     const f = body.createFixture(this._shape(p), { friction: p.t === 'kil' ? 0.12 : 0.35, filterGroupIndex: OWN, userData: { part: p } }), m = { massData: 0 };
@@ -91,7 +91,7 @@ class Run {
     const on = this.parts.filter(p => p.alive && p.on), old = this.cap;
     this.cap = 0; this.pow = 0; this.tq = 0; this.gyro = 0; this.gyroL = this.l('svang'); this.helm = MS.boost('stol', this.l('stol'), 'helm'); this.eco = MS.boost('motor', this.l('motor'), 'eco'); this.tuff = MS.boost('fjader', this.l('fjader'), 'eff'); const pw = MS.boost('motor', this.l('motor'), 'power');
     for (const p of on) { if (p.d.energy) this.cap += MS.energyOf(p.t, p.L) * 1000; if (p.t === 'motor') { this.pow += MS.motorPower(p.L); this.tq += 150 * (1 + 0.14 * p.L) * pw; } if (p.t === 'svang') { this.gyro++; this.gyroK = p.eff; } }
-    if (old && this.cap < old) this.E *= this.cap / old;
+    this.cap *= this.batK; if (old && this.cap < old) this.E *= this.cap / old;
     this.wheels = this.wheels.filter(p => p.alive && p.on); this.drive = this.wheels.filter(p => !p.ski);
     this.fans = on.filter(p => p.t === 'flakt'); this.wings = on.filter(p => p.t === 'vinge'); this.brollys = on.filter(p => p.t === 'paraply'); this.rings = on.filter(p => p.d.float); this.pull = on.reduce((q, p) => q + (p.t === 'magnet' ? 260 * (1 + 0.16 * p.L) * p.eff : 0), 0); this.sun = on.reduce((q, p) => q + (p.t === 'sol' ? 110 * (1 + 0.16 * p.L) * p.eff : 0), 0) * (this.P.sun || 1);
     this.ballo = on.filter(p => p.t === 'ballong'); this.jacks = on.filter(p => p.t === 'dom'); this.vac = on.filter(p => p.t === 'sug'); this.reach = this.vac.length ? MS.suck(this.vac[0].L) * (1 + 0.25 * (this.vac.length - 1)) : 0; this.bikes = on.filter(p => p.t === 'cykel');
@@ -286,7 +286,8 @@ class Run {
       const v = Math.hypot(vel.x, vel.y), idle = this.t - this.bestT; this.still = v < 0.25 && Math.abs(ch.getAngularVelocity()) < 0.3 ? (this.still || 0) + DT : 0;
       const canMove = this.E > 0 && ((this.pow && this.drive.some(p => p.gr || p.mud || this.wet)) || this.rockets.length || this.fans.length || (this.jacks.length && this.E > 2000) || this.inCol || this.flow > 0);
       const halt = this.stop && v < 0.35; this.halt = halt ? (this.halt || 0) + DT : 0;
-      if (pos.x >= this.track.len) this._end('goal');
+      if (this.tidMax) this.left = Math.max(0, this.tidMax - this.t);
+      if (pos.x >= this.track.len) this._end('goal'); else if (this.tidMax && this.t >= this.tidMax) this._end('tid');
       else if (this.helmet <= 0) { this.helmet = 0; this._end('helmet'); }
       else if ((this.E <= 0 && (this.still > 1.2 || idle > 6)) || this.halt > (this.E < this.cap * 0.06 ? 0.45 : 1.6)) this._end('energy');
       else if (!canMove && this.still > 2.6) { if (!this._up('barg')) this._end('stuck'); }
