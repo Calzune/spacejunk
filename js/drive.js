@@ -23,7 +23,7 @@ const D = {
     let n = 0; while (this.acc >= 1 / 60 && n++ < 6) { r.step(this.inp); this.acc -= 1 / 60; this.events(); } if (n > 6) this.acc = 0; this.al = clamp(this.acc * 60, 0, 1);
     const v = r.chassis.getLinearVelocity(), pos = r.chassis.getPosition(), E = r.E > 0; if (this.inp.gas) MS.app.S.seen.gas = 1; if (r.over) this.end += dt;
     // kamera
-    const c = this.cam, f = 1 - Math.pow(0.002, dt), sp = Math.min(1, Math.abs(v.x) / 14), air = Math.min(3, Math.max(0, pos.y - r.track.hAt(pos.x) - 2)); c.x = lerp(c.x, pos.x + (this.end ? -0.9 : 1.75) + v.x * 0.27, 1 - Math.pow(0.0005, dt)); c.y = lerp(c.y, lerp(pos.y, r.track.hAt(pos.x + 4) + 1, 0.4) + 0.35, f); c.z = lerp(c.z, this.end ? 1.25 : 1 - sp * 0.27 - air * 0.07, 1 - Math.pow(this.end ? 0.3 : 0.15, dt));
+    const c = this.cam, f = 1 - Math.pow(0.002, dt), sp = Math.min(1, Math.abs(v.x) / 14), air = Math.min(3, Math.max(0, pos.y - r.track.hAt(pos.x) - 2)); c.x = lerp(c.x, pos.x + (this.end ? -0.9 : 1.5) + Math.max(-4, Math.min(9, v.x)) * 0.2 + Math.max(0, v.x - 9) * 0.1, 1 - Math.pow(0.0005, dt)); c.y = lerp(c.y, lerp(pos.y, r.track.hAt(pos.x + 4) + 1, 0.24) + 0.2, f); c.z = lerp(c.z, this.end ? 1.25 : 1 - sp * 0.27 - air * 0.07, 1 - Math.pow(this.end ? 0.3 : 0.15, dt));
     // förare
     const ax = this.lv === undefined ? 0 : (v.x - this.lv) / Math.max(dt, 0.001), ay = this.lvy === undefined ? 0 : (v.y - this.lvy) / Math.max(dt, 0.001); this.lv = v.x; this.lvy = v.y; this.lean = lerp(this.lean, clamp(ax * 0.03, -0.3, 0.3), 0.15); this.bob = lerp(this.bob, clamp(-ay * 0.006, -0.07, 0.05), 0.25); this.hurt = Math.max(0, this.hurt - dt * 0.8); this.look = lerp(this.look, this.inp.brake ? -0.5 : this.inp.gas ? 0.75 : 0.3, 0.06);
     this.drum += dt * (2 + (r.grounded ? 0 : 14)); this.fan += dt * (this.inp.gas && E ? 26 : E ? 5 : 0); this.shake = Math.max(0, this.shake - dt * 2.4); if (this.toastT > 0 && (this.toastT -= dt) <= 0) $('toast').classList.remove('on'); this.effects(dt, v, pos, th, E);
@@ -68,10 +68,10 @@ const D = {
   },
 
   draw(t) {
-    const r = this.run; if (!r) return; const c = this.cam, w = this.world, cam = this.cam3, sh = calm ? 0 : this.shake * this.shake * 0.13, dist = VIEW / (2 * TAN) / c.z, e = Math.min(1, this.end / 2.5), or = calm ? 0 : e * e * (3 - 2 * e) * 0.42, tx = c.x + rnd(sh, -sh), ty = c.y - 0.28 / c.z + rnd(sh, -sh);
+    const r = this.run; if (!r) return; const c = this.cam, w = this.world, cam = this.cam3, sh = calm ? 0 : this.shake * this.shake * 0.13, dist = VIEW / (2 * TAN) / c.z, e = Math.min(1, this.end / 2.5), or = calm ? 0 : e * e * (3 - 2 * e) * 0.42, tx = c.x + rnd(sh, -sh), ty = c.y - 0.42 / c.z + rnd(sh, -sh);
     cam.aspect = X.asp; cam.position.set(tx - Math.sin(or) * dist, ty + 1.0 + dist * 0.035, Math.cos(or) * dist); cam.lookAt(tx, ty, 0); cam.rotateZ(rnd(sh, -sh) * 0.12); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     const v = r.chassis.getLinearVelocity(), al = this.al || 0; this.rover.update(al, t, { drum: this.drum, fan: this.fan, lean: this.lean, bob: this.bob, look: this.look, v: v.x, hurt: this.hurt, gas: this.inp.gas }); r.rocks.forEach((q, i) => { const m = w.rocks[i], a = this.rover.at(q.body, al); if (Math.abs(a[0] - c.x) < 30) { m.visible = true; m.position.set(a[0], a[1], 0); m.rotation.z = a[2]; } else m.visible = false; });
-    w.update(c.x, c.y, t, r); w.skyG.rotation.y = -or * 0.92; const th = w.th; X.render(w.scene, cam, { expo: th.expo, gain: th.gain, lift: th.lift, haze: th.haze });
+    w.update(c.x, c.y, t, r); w.skyG.rotation.y = -or * 0.92; const th = w.th; X.render(w.scene, cam, { expo: th.expo, gain: th.gain, lift: th.lift, haze: th.haze, storm: this.sf || 0, sx: c.x * 0.12 });
   },
   strip() { // banan i miniatyr under varvräknaren
     const cv = $('strip2'), r = this.run, tr = r.track, k = Math.min(2, G.devicePixelRatio || 1), cw = cv.clientWidth, chh = cv.clientHeight; if (!cw) return; if (cv.width !== Math.round(cw * k)) { cv.width = Math.round(cw * k); cv.height = Math.round(chh * k); } const g = cv.getContext('2d'), w = cv.width, h = cv.height, y0 = h * 0.94, fx = m => w * 0.02 + clamp(m / tr.len, 0, 1) * w * 0.96; g.clearRect(0, 0, w, h);

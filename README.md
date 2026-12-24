@@ -1,5 +1,10 @@
 # Junkstronaut
 
-Bygg ett rymdfordon av hemskrot och kör så långt du kan på Månen, Mars och Europa. Ett fysikspel för mobilen i liggande läge, direkt i webbläsaren.
+Bygg ett rymdfordon av hemskrot och kör så långt du kan på Månen, Mars och Europa. Ett fysikspel i 3D för mobilen i liggande läge, direkt i webbläsaren.
 
-Öppna `index.html` via en webbserver, till exempel `python3 -m http.server`. Inget byggsteg behövs.
+Starta med en webbserver, till exempel `python3 -m http.server`, och öppna sidan. Inget byggsteg behövs.
+
+- [SPEC.md](SPEC.md) beskriver spelet och varför det är gjort som det är.
+- [CLAUDE.md](CLAUDE.md) beskriver koden.
+
+Använder [Planck.js](https://github.com/piqnt/planck.js) och [three.js](https://threejs.org), båda med MIT-licens. Typsnitten Stencil och Saira ligger i `css/fonts.css`.

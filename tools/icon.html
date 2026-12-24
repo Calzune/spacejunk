@@ -1,0 +1,13 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Rita appikonen</title><link rel="stylesheet" href="../css/fonts.css"><canvas id="c" width="64" height="64"></canvas>
+<script src="../lib/three.min.js"></script><script src="../js/data.js"></script><script src="../js/track.js"></script><script src="../js/gfx.js"></script><script src="../js/parts3d.js"></script>
+<script>
+// Ritar appikonen av spelets egna 3D-delar. Öppnas av tools/icon.js, som sparar PNG-filerna.
+const X = MS.gfx, T = THREE, P = MS.parts3d; X.init(document.getElementById('c')); X.setQ(2); X.size(512, 512); P.paint('mint');
+const g = new T.Group(), add = (t, x, y, rot = 0) => { const m = P.make(t); m.position.set(x, y, 0); m.rotation.z = -rot * Math.PI / 2; g.add(m); return m; };
+const tub = add('stol', 0, 0), d = P.driver(); P.poseDriver(d, { t: 1, look: 0.7, speed: 4 }); tub.add(d); add('batteri', -0.9, 0); add('motor', 0.9, 0); add('grov', -0.78, -0.86); add('grov', 0.78, -0.86); g.rotation.z = 0.2; g.rotation.y = -0.42;
+const s = new T.Scene(); s.add(g); s.environment = X.env('shop'); const k = new T.DirectionalLight('#fff0d8', 3.4); k.position.set(-3, 5, 5); s.add(k, new T.HemisphereLight('#b8b0ff', '#7a4a5a', 1.3)); X.U.rim.value.setRGB(0.6, 0.45, 0.9);
+const cam = new T.PerspectiveCamera(24, 1, 1, 50); cam.position.set(0, 0.35, 9.3); cam.lookAt(0, -0.18, 0);
+window.icon = (n, safe) => { const c = document.createElement('canvas'); c.width = c.height = n; const q = c.getContext('2d'); q.scale(n / 512, n / 512); const b = q.createRadialGradient(256, 190, 20, 256, 256, 380); b.addColorStop(0, '#ff9a6a'); b.addColorStop(0.42, '#b8489a'); b.addColorStop(1, '#2a1450'); q.fillStyle = b; q.fillRect(0, 0, 512, 512); const R = MS.rng(5); q.fillStyle = '#fff'; for (let i = 0; i < 46; i++) { q.globalAlpha = 0.3 + R() * 0.6; q.beginPath(); q.arc(R() * 512, R() * 230, 1 + R() * 2.4, 0, 7); q.fill(); } q.globalAlpha = 1; q.fillStyle = '#ffd98a'; q.strokeStyle = '#1a0f1c'; q.lineWidth = 9; q.beginPath(); q.arc(404, 112, 52, 0, 7); q.fill(); q.stroke(); q.fillStyle = 'rgba(200,110,60,.45)'; for (const [x, y, r] of [[388, 98, 12], [422, 126, 16], [414, 86, 7]]) { q.beginPath(); q.arc(x, y, r, 0, 7); q.fill(); }
+  q.fillStyle = '#7a2f6a'; q.beginPath(); q.moveTo(-20, 412); q.quadraticCurveTo(150, 440, 300, 392); q.quadraticCurveTo(420, 356, 540, 340); q.lineTo(540, 540); q.lineTo(-20, 540); q.fill(); q.lineWidth = 10; q.stroke(); const im = X.still(s, cam, 1024, 1024, 1.1), z = safe ? 440 : 570; q.drawImage(im, 256 - z / 2, 262 - z / 2, z, z); return c.toDataURL('image/png'); };
+window.READY = 1;
+</script>

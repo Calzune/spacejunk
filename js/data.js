@@ -6,13 +6,13 @@ const CELL = 0.6, COLS = 11, ROWS = 5, MAXLVL = 5;
 // w,h = storlek i rutor. kind: solid (sitter fast i chassit), wheel, ski.
 // th = hur hårt den får slå i (m/s) innan den tar skada.
 const PARTS = {
-  stol:   { name: 'Badkar', w: 2, h: 1, kind: 'solid', mass: 34, hp: 130, th: 3.4, base: 220, energy: 9, one: true,
+  stol:   { name: 'Badkar', w: 2, h: 1, kind: 'solid', mass: 34, hp: 130, th: 3.4, base: 220, energy: 6, one: true,
             info: 'Här sitter du. Måste vara med.', up: 'Tåligare och lite mer energi' },
   ram:    { name: 'Ram', w: 1, h: 1, kind: 'solid', mass: 5, hp: 80, th: 3.6, base: 60,
             info: 'Lätt byggbit som håller ihop resten.', up: 'Tåligare' },
   kil:    { name: 'Kil', w: 1, h: 1, kind: 'solid', mass: 4, hp: 80, th: 5, base: 80, rot: true,
             info: 'Sned ram som tål smällar och glider över kanter.', up: 'Tåligare' },
-  batteri:{ name: 'Bilbatteri', w: 1, h: 1, kind: 'solid', mass: 12, hp: 70, th: 3.6, base: 200, energy: 13,
+  batteri:{ name: 'Bilbatteri', w: 1, h: 1, kind: 'solid', mass: 12, hp: 70, th: 3.6, base: 200, energy: 8,
             info: 'Mer energi, men tungt.', up: 'Mer energi' },
   motor:  { name: 'Motor', w: 1, h: 1, kind: 'solid', mass: 15, hp: 75, th: 3.4, base: 300,
             info: 'Driver alla hjul. Fler motorer ger mer kraft.', up: 'Starkare' },
@@ -57,7 +57,7 @@ const PAINTS = {
 // Uppdragen prövas efter varje runda. s = rundans statistik.
 const PLANETS = {
   moon: {
-    name: 'Månen', g: 4.0, len: 600, cell: 9, mult: 1, surf: 'sten', seed: 7, d0: 0, d1: 0.55,
+    name: 'Månen', g: 4.0, len: 600, cell: 5, mult: 1, surf: 'sten', seed: 7, d0: 0, d1: 0.55,
     tag: 'Svävande hopp och kratrar',
     wrecks: [{ t: 'fjader' }, { t: 'svang' }, { t: 'grov' }],
     missions: [
@@ -67,7 +67,7 @@ const PLANETS = {
     paint: 'senap'
   },
   mars: {
-    name: 'Mars', g: 6.5, len: 900, cell: 34, mult: 1.5, surf: 'sand', seed: 21, d0: 0.3, d1: 0.85, need: 'moon',
+    name: 'Mars', g: 6.5, len: 900, cell: 26, mult: 1.5, surf: 'sand', seed: 21, d0: 0.3, d1: 0.85, need: 'moon',
     tag: 'Branta backar och sandstorm',
     wrecks: [{ t: 'slack' }, { t: 'borr' }, { t: 'dubb' }],
     storms: [[0.18, 0.25], [0.44, 0.51], [0.8, 0.88]],
@@ -78,7 +78,7 @@ const PLANETS = {
     paint: 'rosa'
   },
   europa: {
-    name: 'Europa', g: 3.5, len: 1200, cell: 26, mult: 2, surf: 'is', seed: 5, d0: 0.4, d1: 0.95, need: 'mars',
+    name: 'Europa', g: 3.5, len: 1200, cell: 20, mult: 2, surf: 'is', seed: 5, d0: 0.4, d1: 0.95, need: 'mars',
     tag: 'Hal is, sprickor och ispelare',
     wrecks: [{ t: 'skida' }, { paint: 'gradde' }, { paint: 'sot' }],
     missions: [
@@ -90,7 +90,7 @@ const PLANETS = {
 };
 const PLANET_ORDER = ['moon', 'mars', 'europa'];
 
-const up = (t, l) => Math.round(PARTS[t].base * Math.pow(1.4, l + 1) / 10) * 10;
+const up = (t, l) => Math.round(PARTS[t].base * 1.2 * Math.pow(1.7, l + 1) / 10) * 10;
 const buy = (t, owned) => Math.round(PARTS[t].base * Math.pow(1.15, Math.max(0, owned - (START_INV[t] || 1))) / 10) * 10;
 
 function cellsOf(p) {
@@ -179,7 +179,7 @@ function summary(build, lvl) {
   return { mass: m, cx: mx, cy: my, energy: e, power: w, rear, front, climb: front > -1 ? Math.max(0, (mx - rear) / Math.max(0.5, low - my)) : 0, nose: front > -1 && mx > front - 0.25 };
 }
 const motorPower = l => 2000 * (1 + 0.13 * l);
-const ELVL = 0.22; // så mycket mer energi per nivå
+const ELVL = 0.4; // så mycket mer energi per nivå
 
 G.MS = Object.assign(G.MS || {}, { CELL, COLS, ROWS, MAXLVL, PARTS, ORDER, START_INV, START_BUILD, PAINTS, PLANETS, PLANET_ORDER,
   upPrice: up, buyPrice: buy, cellsOf, headCells, occupancy, neighbours, supports, connected, fits, check, summary, motorPower, ELVL, key });

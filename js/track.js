@@ -41,12 +41,13 @@ function makeTrack(id, seed, len) {
   const nearStop = X => stops.some(s => Math.abs(X - s) < 7), nearCrack = X => cracks.some(c => X > c[0] - 6 && X < c[0] + c[1] + 5);
   const calm = X => Math.abs(hAt(X + 1.2) - hAt(X - 1.2)) < 0.4 && !nearStop(X) && !nearCrack(X) && !kicks.some(k => X > k - 9 && X < k + 14);
 
+  const run = X => calm(X) && hAt(X) - hAt(X - 10) < 1.3 && hAt(X) - hAt(X - 5) < 0.8; // block får bara stå där man hinner ta fart
   const coins = [], cells = [], blocks = [], rocks = [];
   for (let X = 14; X < len - 6; X += 20 + R() * 12) { const n = 4 + Math.floor(R() * 3), arc = R() < 0.4 ? 1.1 : 0; for (let i = 0; i < n; i++) { const cx = X + i * 1.3; coins.push({ x: cx, y: hAt(cx) + 0.85 + arc * Math.sin(Math.PI * (i + 0.5) / n) }); } }
   for (const k of kicks) for (let i = 0; i < 5; i++) coins.push({ x: k + 1 + i * 1.5, y: hAt(k) + 1.3 + Math.sin(Math.PI * (i + 1) / 6) * 0.9 });
   for (let X = 95; X < len - 30; X += 118 + R() * 24) { let c = X; while (nearStop(c) || nearCrack(c)) c += 3; cells.push({ x: c, y: hAt(c) + 1.05 }); }
   const bl = { moon: [9999, 0], mars: [150, 62], europa: [70, 34] }[id];
-  for (let X = bl[0]; X < len - 20; X += bl[1] * (0.7 + 0.6 * R())) { let c = X; while (c < X + 26 && !calm(c)) c += 1; if (calm(c)) blocks.push({ x: c, y: hAt(c), w: 0.55, h: 1.5 + R() * 0.9, hp: 100, tough: id === 'mars' ? 430 : 360, v: R() }); }
+  for (let X = bl[0]; X < len - 20; X += bl[1] * (0.7 + 0.6 * R())) { let c = X; while (c < X + 26 && !run(c)) c += 1; if (run(c)) blocks.push({ x: c, y: hAt(c), w: 0.55, h: 1.5 + R() * 0.9, hp: 100, tough: id === 'mars' ? 430 : 360, v: R() }); }
   if (id !== 'europa') for (let X = 60; X < len - 20; X += 55 + R() * 40) { let c = X; while (c < X + 26 && !calm(c)) c += 1; if (calm(c)) for (let i = 0; i < 3; i++) rocks.push({ x: c + i * 0.55, y: hAt(c + i * 0.55) + 0.3, r: 0.14 + R() * 0.12, v: R() }); }
   const storms = (P.storms || []).map(s => [s[0] * len, s[1] * len]);
   coins.sort((a, b) => a.x - b.x);

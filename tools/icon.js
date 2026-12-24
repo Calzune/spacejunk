@@ -1,0 +1,4 @@
+// node tools/icon.js   Ritar om icon-192.png, icon-512.png och icon-mask.png. Kräver Playwright och en server på port 8123.
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), dir = path.join(__dirname, '..');
+(async () => { const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage(); p.on('pageerror', e => console.log('FEL', e.message)); await p.goto('http://localhost:8123/tools/icon.html'); await p.waitForFunction('window.READY', null, { timeout: 40000 });
+  for (const [f, n, s] of [['icon-192.png', 192, 0], ['icon-512.png', 512, 0], ['icon-mask.png', 512, 1]]) fs.writeFileSync(path.join(dir, f), Buffer.from((await p.evaluate(([n, s]) => icon(n, s), [n, s])).split(',')[1], 'base64')); await b.close(); })();

@@ -25,7 +25,7 @@ const Q = {
     const seg = $('slots'); if (!seg.children.length) for (let i = 0; i < 3; i++) { const x = el('button', 'pl steelp', String(i + 1)); x.setAttribute('aria-label', 'Bygge ' + (i + 1)); x.onclick = () => { this.undo = []; S.slot = i; MS.snd.tap(); this.closeCard(); this.refresh(); MS.app.save(); }; seg.append(x); } [...seg.children].forEach((x, i) => x.setAttribute('aria-pressed', i === S.slot));
     const s = this.sum = MS.summary(b, S.lvl), bar = (n, v) => `<div><span>${n}</span><i><b style="width:${Math.round(Math.min(1, v) * 100)}%"></b></i></div>`; let tip = '';
     if (this.chk.ok) { if (s.nose) tip = 'Tung nos. Den tippar framåt.'; else if (s.climb < 0.5) tip = 'Reser sig lätt. Flytta bakhjulet bakåt eller tyngden framåt.'; }
-    $('stats').innerHTML = bar('Vikt', s.mass / 260) + bar('Energi', s.energy / 150) + bar('Kraft', s.power / 8000) + bar('Klättring', s.climb / 2) + (tip ? `<p>${tip}</p>` : this.hint ? `<p>${this.hint}</p>` : '');
+    $('stats').innerHTML = bar('Vikt', s.mass / 260) + bar('Energi', s.energy / 80) + bar('Kraft', s.power / 8000) + bar('Klättring', s.climb / 2) + (tip ? `<p>${tip}</p>` : this.hint ? `<p>${this.hint}</p>` : '');
     $('warn').textContent = this.chk.msg; $('go').disabled = !this.chk.ok; this.tray(); this.models(); if (this.card) this.showCard(this.card.t, this.card.i);
   },
   // Lådan byggs en gång. Sedan ändras bara det som är nytt, så att ett pågående drag inte tappar sitt element.
