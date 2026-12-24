@@ -44,6 +44,18 @@ const START_LOOK = Object.fromEntries(KINDS.map(k => [k, LOOK[k].items[0].id]));
 // Allt som låses upp av en bestämd nivå, eller av en bedrift.
 const gifts = (key, v) => [...KINDS.flatMap(k => LOOK[k].items.filter(i => i[key] === v && !(key === 'lv' && v === 1)).map(i => ({ kind: k, ...i }))), ...Object.keys(HATLV).filter(h => HATLV[h][key] === v).map(h => ({ kind: 'hatt', id: h, name: MS.HATS[h] }))];
 
+// ---------- verktygsväggen ----------
+// Förbättringar av själva verkstaden. Öppnas när Europa är klar, så att början av spelet är som förut.
+const VERK = {
+  magnet: { name: 'Muttermagnet', max: 5, base: 5000, info: 'Drar muttrar till bilen', now: L => L ? `${(0.8 + 0.4 * L).toFixed(1).replace('.', ',')} m bort` : 'av' },
+  vag: { name: 'Skrotvåg', max: 5, base: 7000, info: 'Mer skrot för varje runda', now: L => `+${L * 4} %` },
+  kofot: { name: 'Kofot', max: 5, base: 4000, info: 'Mer skrot ur vraken', now: L => `+${L * 30} %` },
+  termos: { name: 'Kaffetermos', max: 4, base: 6000, info: 'Kombon håller längre', now: L => `${(6.5 + 0.9 * L).toFixed(1).replace('.', ',')} s` },
+  barg: { name: 'Bärgningsarm', max: 3, base: 14000, info: 'Reser bilen när du fastnar', now: L => L ? `${L} per runda` : 'saknas' },
+  lina: { name: 'Räddningslina', max: 3, base: 16000, info: 'Drar upp dig ur hålen', now: L => L ? `${L} per runda` : 'saknas' }
+};
+const verkPris = (k, L) => Math.round(VERK[k].base * Math.pow(1.8, L) / 100) * 100, verkOpen = S => !!S.goal.europa;
+
 // ---------- bedrifter ----------
 // v(tot, S) är hur långt man kommit, n målet.
 const goals = S => PLANET_ORDER.filter(p => S.goal[p]).length, best = S => Math.max(0, ...Object.values((S.inf || {}).best || {}));
@@ -58,7 +70,7 @@ const BED = [
   { id: 'guld7', name: 'Medaljör', text: 'Ta sju guldmedaljer', n: 7, xp: 300, v: (t, S) => PLANET_ORDER.reduce((s, p) => s + Object.values(S.medal[p]).filter(r => r === 3).length, 0) }, { id: 'inf1000', name: 'Utan slut', text: 'Nå 1 000 m i oändligt läge', n: 1000, xp: 250, v: (t, S) => best(S) }, { id: 'inf3000', name: 'Bortom kartan', text: 'Nå 3 000 m i oändligt läge', n: 3000, xp: 700, v: (t, S) => best(S) },
   { id: 'mal10', name: 'Universums mästare', text: 'Nå målet i alla tio världar', n: 10, xp: 1500, v: (t, S) => goals(S) }, { id: 'saml30', name: 'Museichef', text: 'Hitta 30 samlarsaker', n: 30, xp: 500, v: (t, S) => PLANET_ORDER.reduce((s, p) => s + S.finds[p].length, 0) }, { id: 'guld18', name: 'Guldgruva', text: 'Ta 18 guldmedaljer', n: 18, xp: 700, v: (t, S) => PLANET_ORDER.reduce((s, p) => s + Object.values(S.medal[p]).filter(r => r === 3).length, 0) },
   { id: 'bubb30', name: 'Bubbelbad', text: 'Åk med 30 bubbelpelare', n: 30, xp: 250, v: t => t.bub }, { id: 'min10', name: 'Minröjare', text: 'Spräng 10 minor', n: 10, xp: 200, v: t => t.mine }, { id: 'kugg100', name: 'I maskineriet', text: 'Kör över 100 kugghjul', n: 100, xp: 250, v: t => t.gear },
-  { id: 'hiss25', name: 'Hissad', text: 'Åk 25 hissar', n: 25, xp: 250, v: t => t.lift }, { id: 'port25', name: 'Genvägen', text: 'Åk genom 25 portaler', n: 25, xp: 300, v: t => t.port }, { id: 'spec8', name: 'Specialist', text: 'Uppgradera åtta delar till nivå 5', n: 8, xp: 300, v: (t, S) => Object.values(S.lvl || {}).filter(l => l >= 5).length }, { id: 'tut50', name: 'Väckarklocka', text: 'Skräm 50 kryp med tutan', n: 50, xp: 150, v: t => t.skram }, { id: 'topp3', name: 'Fulltrimmad', text: 'Uppgradera tre delar till nivå 10', n: 3, xp: 500, v: (t, S) => Object.values(S.lvl || {}).filter(l => l >= 10).length }
+  { id: 'hiss25', name: 'Hissad', text: 'Åk 25 hissar', n: 25, xp: 250, v: t => t.lift }, { id: 'port25', name: 'Genvägen', text: 'Åk genom 25 portaler', n: 25, xp: 300, v: t => t.port }, { id: 'spec8', name: 'Specialist', text: 'Uppgradera åtta delar till nivå 5', n: 8, xp: 300, v: (t, S) => Object.values(S.lvl || {}).filter(l => l >= 5).length }, { id: 'tut50', name: 'Väckarklocka', text: 'Skräm 50 kryp med tutan', n: 50, xp: 150, v: t => t.skram }, { id: 'verk12', name: 'Mästerverkstad', text: 'Köp tolv steg på verktygsväggen', n: 12, xp: 400, v: (t, S) => Object.values(S.verk || {}).reduce((a, b) => a + b, 0) }, { id: 'topp3', name: 'Fulltrimmad', text: 'Uppgradera tre delar till nivå 10', n: 3, xp: 500, v: (t, S) => Object.values(S.lvl || {}).filter(l => l >= 10).length }
 ];
 const TOT = { sum: { dist: 'dist', flips: 'flips', nuts: 'nuts', smash: 'smashed', cargo: 'cargoDist', gey: 'geysers', boun: 'bounces', swim: 'swim', gaps: 'gaps', bub: 'bubbles', mine: 'mines', gear: 'gears', lift: 'lifts', port: 'portals', skram: 'skram' }, max: { jump: 'jump', maxAir: 'maxAir', combo: 'combo', clean: 'cleanDist' } }, TOTS = [...Object.keys(TOT.sum), ...Object.keys(TOT.max), 'days'];
 // Räknar in en runda i summorna.
@@ -66,6 +78,6 @@ function addTot(t, st) { for (const k in TOT.sum) t[k] = (t[k] || 0) + Math.max(
 // Bedrifter som blivit klara men inte är bokförda än.
 const newBed = S => BED.filter(b => !S.bed.includes(b.id) && b.v(S.tot, S) >= b.n);
 
-Object.assign(MS, { TOPLVL: TOP, level, levelXp: total, levelPay, runXp, LOOK, LOOK_KINDS: KINDS, lookItem: item, lookOpen: open, START_LOOK, HATLV, gifts, BED, TOTS, addTot, newBed });
+Object.assign(MS, { VERK, verkPris, verkOpen, TOPLVL: TOP, level, levelXp: total, levelPay, runXp, LOOK, LOOK_KINDS: KINDS, lookItem: item, lookOpen: open, START_LOOK, HATLV, gifts, BED, TOTS, addTot, newBed });
 if (typeof module !== 'undefined') module.exports = MS;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

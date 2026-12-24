@@ -1,5 +1,5 @@
 // Gör att spelet startar utan nät. Hämtar alltid nytt från nätet först när det går.
-const C = 'junkstronaut-10', F = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'css/fonts.css', 'css/style.css', 'lib/planck.min.js', 'lib/three.min.js', ...['data', 'track', 'sim', 'goals', 'niva', 'gfx', 'parts3d', 'prylar', 'world3d', 'natur', 'natur2', 'liv', 'rover3d', 'sound', 'ui', 'drive', 'garage', 'hylla', 'pace', 'app'].map(n => `js/${n}.js`)];
+const C = 'junkstronaut-11', F = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'css/fonts.css', 'css/style.css', 'lib/planck.min.js', 'lib/three.min.js', ...['data', 'track', 'sim', 'goals', 'niva', 'gfx', 'parts3d', 'prylar', 'world3d', 'natur', 'natur2', 'liv', 'rover3d', 'sound', 'ui', 'drive', 'garage', 'hylla', 'pace', 'app'].map(n => `js/${n}.js`)];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(F)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('junkstronaut-') && n !== C).map(n => caches.delete(n)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

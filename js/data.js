@@ -211,7 +211,7 @@ const PLANETS = {
     paint: 'massing', medals: { tid: [0, 330, 275], konst: [150, 350, 650], mutt: [50, 70, 90] }, set: 'mahogny'
   },
   virvel: {
-    name: 'Virveln', g: 4.8, air: 0.5, sun: 0.7, len: 2200, cell: 8, mult: 6, surf: 'sten', seed: 77, d0: 0.6, d1: 1.12, need: 'klock',
+    name: 'Virveln', g: 4.8, air: 0.5, sun: 0.7, len: 2600, cell: 8, mult: 6, surf: 'sten', seed: 77, d0: 0.6, d1: 1.15, need: 'klock',
     tag: 'Svart hål, portaler och knäpp tyngdkraft',
     wrecks: [{ t: 'mikro' }, { t: 'cykel' }, { paint: 'norrsken' }],
     missions: [
