@@ -140,10 +140,10 @@ class Run {
   _regroup() { // delar som tappat kontakten med badkaret ramlar av
     const alive = this.parts.map(p => p.alive && p.on), con = MS.connected(this.build, alive), off = this.parts.filter(p => p.alive && p.on && !con.has(p.i));
     for (const p of this.wheels) if (p.alive && p.on && con.has(p.i) && !p.sup.some(j => alive[j] && con.has(j))) off.push(p);
-    const solids = off.filter(p => p.d.kind === 'solid'), seen = new Set();
+    const solids = off.filter(p => p.d.kind === 'solid'), seen = new Set(), occ = MS.occupancy(this.build);
     for (const s of solids) if (!seen.has(s)) { // varje sammanhängande klump blir en egen kropp
       const grp = [s]; seen.add(s);
-      for (let i = 0; i < grp.length; i++) for (const o of solids) if (!seen.has(o) && MS.neighbours(this.build[grp[i].i]).some(([c, r]) => MS.cellsOf(this.build[o.i]).some(q => q[0] === c && q[1] === r))) { seen.add(o); grp.push(o); }
+      for (let i = 0; i < grp.length; i++) { const l = MS.links(this.build, occ, grp[i].i); for (const o of solids) if (!seen.has(o) && l.includes(o.i)) { seen.add(o); grp.push(o); } }
       const ch = this.chassis, bd = this.world.createBody({ type: 'dynamic', position: ch.getPosition(), angle: ch.getAngle() });
       const va = ch.getLinearVelocityFromWorldPoint(ch.getWorldPoint(V(s.lx, s.ly)));
       for (const p of grp) { ch.destroyFixture(p.fix); p.on = false; p.body = bd; this._fix(bd, p); }

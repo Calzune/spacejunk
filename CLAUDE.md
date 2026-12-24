@@ -47,13 +47,16 @@ Vanliga skript utan byggsteg, allt i `window.MS`. Ordningen i `index.html` spela
 - Material i `parts3d.js` vars namn börjar på `d` (utom `dark`) är klistermärken på arket `SHEET`.
 - Slitagekanalen `aM[2]`: högt värde är rent, 0 är helt utan slitage.
 - Rutnätet och högsta nivån växer med antalet klarade världar, se `MS.reach`.
-- Ändrad fillista: uppdatera även `sw.js` och höj numret i `C`.
+- Vilka sidor som inte går att fästa i står i `FRI` i `data.js` (kilens sluttning, borrens spets, släckarens munstycke …). `links` och `supports` följer den, i verkstaden och när bilen går sönder.
+- **Kör `node tools/version.js` före varje push.** Spelet startar från telefonens egen kopia, och den byts bara när `C` i `sw.js` ändras. Ny fil: lägg till den i listan `F` i `sw.js`.
+- Lägg aldrig in ett läge där sidan laddas om under körning. En ny version väntar tills man står i verkstaden (`nya` i `app.js`).
 
 ## Prova
 
 - `node test/calib.js` kör olika byggen på alla banor. `node test/calib.js mars,borr,3` kör ett.
 - `node test/econ.js 1` spelar hela spelet och visar tempot. Kör den efter varje ändring av priser, energi eller banor.
 - `node test/econ.js 1 90 klock klock` spelar bara en värld, med ungefär de delar man har då. `TUNE='{"klock":{"cell":14}}'` provar andra värden utan att ändra i koden.
+- `node test/bygge.js` provar fästreglerna och att alla färdiga byggen håller.
 - `node test/goals.js` provar uppdrag, medaljer, vrak och samlarsaker.
 - `node test/kontrakt.js` kör alla kontrakt och visar stjärnorna. Dela upp dem på flera körningar, alla på en gång tar några minuter.
 - `node test/verktyg.js` provar bärgningsarmen och räddningslinan på alla banor.

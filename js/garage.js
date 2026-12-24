@@ -27,9 +27,9 @@ const Q = {
     $('mapName').textContent = S.daily.on ? 'Dagens bana' : MS.PLANETS[S.planet].name + (S.inf.on && S.goal[S.planet] ? ' ∞' : '');
     const seg = $('slots'); if (!seg.children.length) for (let i = 0; i < 3; i++) { const x = el('button', 'pl steelp', String(i + 1)); x.setAttribute('aria-label', 'Bygge ' + (i + 1)); x.onclick = () => { this.undo = []; S.slot = i; MS.snd.tap(); this.closeCard(); this.refresh(); MS.app.save(); }; seg.append(x); } [...seg.children].forEach((x, i) => x.setAttribute('aria-pressed', i === S.slot));
     const s = this.sum = MS.summary(b, S.lvl), bar = (n, v) => `<div><span>${n}</span><i><b style="width:${Math.round(Math.min(1, v) * 100)}%"></b></i></div>`; let tip = '';
-    if (this.chk.ok) { if (s.nose) tip = 'Tung nos. Den tippar framåt.'; else if (s.climb < 0.5) tip = 'Reser sig lätt. Flytta bakhjulet bakåt eller tyngden framåt.'; }
+    tip = this.chk.why; if (this.chk.ok) { if (s.nose) tip = 'Tung nos. Den tippar framåt.'; else if (s.climb < 0.5) tip = 'Reser sig lätt. Flytta bakhjulet bakåt eller tyngden framåt.'; }
     $('stats').innerHTML = bar('Vikt', s.mass / 260) + bar('Energi', s.energy / 80) + bar('Kraft', s.power / 8000) + bar('Klättring', s.climb / 2) + (tip ? `<p>${tip}</p>` : this.hint ? `<p>${this.hint}</p>` : '');
-    $('warn').textContent = this.chk.msg; $('go').disabled = !this.chk.ok; this.tray(); this.models(); if (this.card) this.showCard(this.card.t, this.card.i);
+    $('warn').textContent = this.chk.msg; $('go').disabled = $('try').disabled = !this.chk.ok; this.tray(); this.models(); if (this.card) this.showCard(this.card.t, this.card.i);
   },
   // Flytta eller spegla hela bygget på en gång.
   tools(on = $('tools').hidden) { $('tools').hidden = !on; $('toolB').setAttribute('aria-pressed', on); if (on) this.closeCard(); $('stats').hidden = on || !!this.card; },
@@ -58,9 +58,10 @@ const Q = {
     on('.rot', () => { this.push(); const p = this.build[i]; p.rot = (p.rot + 1) % 4; this.rot[t] = p.rot; MS.snd.place(); MS.app.save(); this.refresh(); }); on('.del', () => { this.push(); this.build.splice(i, 1); MS.snd.place(); this.closeCard(); MS.app.save(); this.refresh(); });
   },
   // Bästa lediga plats för en del: där inget annat flyttas och delen sitter fast. Hjul hamnar långt ner och långt isär, resten nära badkaret men helst inte under det.
-  spot(t) {
-    const b = this.build, d = PARTS[t], seat = b.find(q => q.t === 'stol'), whl = b.filter(q => PARTS[q.t].kind !== 'solid'), rot = this.rot[t] || 0; let best = null, top = -1e9; const x = (q, e) => q.c + e.w / 2;
+  spot(t, turn = this.rot[t] || 0, all = t === 'kil' || t === 'borr') {
+    const b = this.build, d = PARTS[t], seat = b.find(q => q.t === 'stol'), whl = b.filter(q => PARTS[q.t].kind !== 'solid'), rot = turn; let best = null, top = -1e9; const x = (q, e) => q.c + e.w / 2;
     for (let r = R.r0; r <= R.r1 - d.h; r++) for (let c = R.c0; c <= R.c1 - d.w; c++) { const q = { t, c, r, rot }, f = MS.fits(b, q); if (!f.ok || f.hit.length) continue; if (MS.check([...b, q]).loose.includes(b.length)) continue; const m = seat ? x(q, d) - x(seat, PARTS.stol) : 0, v = d.kind === 'solid' ? -Math.abs(m) - (seat ? Math.abs(r + d.h - 1 - seat.r) * 0.6 + (r + d.h - 1 > seat.r && t !== 'fjader' ? 9 : 0) : 0) + (t === 'borr' ? c : t === 'slack' ? -c : 0) : r * 4 + Math.min(...whl.map(w => Math.abs(x(w, PARTS[w.t]) - x(q, d))), 6); if (v > top) { top = v; best = q; } }
+    for (let i = 1; all && !best && i < 4; i++) best = this.spot(t, (turn + i) % 4, false); // en kil eller borr får vridas för att hitta fäste
     return best;
   },
   closeCard() { this.card = null; $('card').hidden = true; $('stats').hidden = !$('tools').hidden; },
@@ -80,7 +81,10 @@ const Q = {
   trayTop() { return MS.app.view.H - 6.7 * MS.app.view.em; },
   begin(t, rot, from, touch, p) { this.drag = { t, rot, from, touch, on: true }; this.press = null; if (!from) this.push(); const m = this.dragM = P3.skin(P3.make(t, 0, this.S.lvl[t])); if (t === 'stol') { const d = P3.driver(MS.app.look()); P3.poseDriver(d, {}); m.add(d); } this.turn(m, t, rot); this.sc.add(m); MS.snd.tap(); this.place(p); this.tray(); this.models(); },
   place(p) { const o = this.geo(), D = this.drag, d = PARTS[D.t], off = D.touch ? o.cs * (0.7 + d.h / 2) : 0, gx = p[0], gy = p[1] - off; const m = this.dragM; m.position.set(this.wx(gx) * 0.93, this.wy(gy), 0.75);
-    const c = Math.round((gx - o.x) / o.cs - d.w / 2) + R.c0, r = Math.round((gy - o.y) / o.cs - d.h / 2) + R.r0; D.cell = { t: D.t, c, r, rot: D.rot }; D.inside = gx > o.x - o.cs * 0.6 && gx < o.x + o.w + o.cs * 0.6 && gy > o.y - o.cs * 0.6 && gy < o.y + o.h + o.cs * 0.6; if (D.inside) { D.cell.c = Math.max(R.c0, Math.min(R.c1 - d.w, c)); D.cell.r = Math.max(R.r0, Math.min(R.r1 - d.h, r)); } D.fit = D.inside ? MS.fits(this.build, D.cell) : null; },
+    const c = Math.round((gx - o.x) / o.cs - d.w / 2) + R.c0, r = Math.round((gy - o.y) / o.cs - d.h / 2) + R.r0; D.cell = { t: D.t, c, r, rot: D.rot }; D.inside = gx > o.x - o.cs * 0.6 && gx < o.x + o.w + o.cs * 0.6 && gy > o.y - o.cs * 0.6 && gy < o.y + o.h + o.cs * 0.6; if (D.inside) { D.cell.c = Math.max(R.c0, Math.min(R.c1 - d.w, c)); D.cell.r = Math.max(R.r0, Math.min(R.r1 - d.h, r)); } D.fit = D.inside ? MS.fits(this.build, D.cell) : null; if (D.fit && D.fit.ok) { const rest = this.build.filter((_, i) => !D.fit.hit.includes(i)), lost = rot => MS.check([...rest, { ...D.cell, rot }]).loose.includes(rest.length); D.fit.lost = lost(D.rot);
+      // Kilen och borren vrider sig själva så att de får fäste.
+      if (D.fit.lost && (D.t === 'kil' || D.t === 'borr')) { const q = [2, 1, 3].map(k => (D.rot + k) % 4); q.unshift(MS.FLIP[D.t][D.rot]); const r = q.find(k => !lost(k)); if (r !== undefined) { D.cell.rot = r; D.fit.lost = false; } } }
+    this.turn(m, D.t, D.cell.rot); },
   upP(p, cancel) {
     const q = this.press; this.press = null;
     if (this.drag) { const D = this.drag; this.drag = null; this.sc.remove(this.dragM); this.dragM = null; const back = () => { if (D.from) this.build.push(D.from); else this.undo.pop(); };
@@ -126,7 +130,7 @@ const Q = {
     // Rak kamera med förskjuten bild: rutnätet ligger exakt där fingret trycker, men delarna får djup.
     cam.position.set(cx, cy, dist); cam.rotation.set(0, 0, 0); cam.updateMatrixWorld(); cam.fov = 38; cam.projectionMatrix.makePerspective((x0 - cx) * q, (x0 + vw - cx) * q, (y1 - cy) * q, (y1 - vh - cy) * q, n, f, cam.coordinateSystem); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); cam.near = n; cam.far = f; } this.tiles.visible = !near;
     b.forEach((p, i) => { const m = this.pm[i]; if (!m) return; m.scale.setScalar(this.pop && (this.popAt === p || this.popAt === 'alla') ? 1 + this.pop * 0.2 : 1); if (p.t === 'svang') P3.pose(m, { drum: -t * 1.5 }); else if (p.t === 'motor') P3.pose(m, { fan: -t * 3 }); else if (p.t === 'borr') P3.pose(m, { drill: t * 3 }); else if (p.t === 'flakt') P3.pose(m, { fan: t * 2 }); else if (p.t === 'ballong') P3.pose(m, { t: t + i }); else if (p.t === 'cykel') P3.pose(m, { ped: t * 1.4 }); else if (p.t === 'orgel') P3.pose(m, { t, spel: 0.35 }); else if (p.t === 'fyrv') P3.pose(m, { kvar: Math.round(3 * MS.boost('fyrv', this.S.lvl.fyrv || 1, 'antal')) }); }); if (this.drv) P3.poseDriver(this.drv, { t, look: this.drag ? 0.6 : Math.sin(t * 0.4) * 0.8, bob: Math.sin(t * 2) * 0.006, speed: 1.5 }); if (this.dragM) { this.dragM.rotation.y = Math.sin(t * 3) * 0.12; this.dragM.rotation.x = 0.1; }
-    const D = this.drag; if (D && D.inside && D.fit) this.frameOn(this.fitM, D.cell, D.fit.ok ? '#5dff8a' : '#ff4a3a', 0.4); else this.fitM.visible = false; const L = this.chk ? this.chk.loose : []; this.redM.forEach((m, i) => { const p = b[L[i]]; if (p) { this.frameOn(m, p, '#ff3a2a', 0.22 + 0.2 * Math.sin(t * 7)); } else m.visible = false; }); const c = this.card && b[this.card.i]; if (c) this.frameOn(this.selM, c, '#ffffff', 0.08); else this.selM.visible = false;
+    const D = this.drag; if (D && D.inside && D.fit) this.frameOn(this.fitM, D.cell, D.fit.ok ? D.fit.lost ? '#ffc53d' : '#5dff8a' : '#ff4a3a', 0.4); else this.fitM.visible = false; const L = this.chk ? this.chk.loose : []; this.redM.forEach((m, i) => { const p = b[L[i]]; if (p) { this.frameOn(m, p, '#ff3a2a', 0.22 + 0.2 * Math.sin(t * 7)); } else m.visible = false; }); const c = this.card && b[this.card.i]; if (c) this.frameOn(this.selM, c, '#ffffff', 0.08); else this.selM.visible = false;
     this.com.visible = !!(this.sum && this.sum.mass && !D && !near); if (this.com.visible) this.com.position.set((this.sum.cx - COLS / 2) * CELL, (ROWS - this.sum.cy) * CELL + 0.03, 0.34); this.world.update(near ? this.cx : cx, 1.4, t); this.world.skyG.rotation.y = near ? 0.24 : 0; MS.power(1); const th = this.world.th; X.render(this.sc, cam, { sh: [0, 1.9, 4.6], expo: th.expo, gain: th.gain, lift: th.lift, haze: th.haze });
   }
 };

@@ -17,7 +17,7 @@ const PARTS = {
   ram:    { name: 'Ram', w: 1, h: 1, kind: 'solid', mass: 5, hp: 80, th: 3.6, base: 60,
             info: 'Lätt byggbit som håller ihop resten.', up: 'Tåligare' },
   kil:    { name: 'Kil', w: 1, h: 1, kind: 'solid', mass: 4, hp: 80, th: 5, base: 80, rot: true,
-            info: 'Sned ram som tål smällar och glider över kanter.', up: 'Tåligare' },
+            info: 'Sned ram som tål smällar och glider över kanter. Fästs bara på de två raka sidorna.', up: 'Tåligare' },
   batteri:{ name: 'Bilbatteri', w: 1, h: 1, kind: 'solid', mass: 12, hp: 70, th: 3.6, base: 200, energy: 8,
             info: 'Mer energi, men tungt.', up: 'Mer energi' },
   motor:  { name: 'Motor', w: 1, h: 1, kind: 'solid', mass: 15, hp: 75, th: 3.4, base: 300,
@@ -285,12 +285,20 @@ function neighbours(p) {
   for (let y = 0; y < d.h; y++) { out.push([p.c - 1, p.r + y, -1, 0]); out.push([p.c + d.w, p.r + y, 1, 0]); }
   return out;
 }
+// Sidor där inget går att fästa, på en del som inte är vriden: 0 höger, 1 ner, 2 vänster, 3 upp. Vrids delen följer sidorna med.
+const FRI = { kil: [0, 3], borr: [0], slack: [2], flakt: [2], paraply: [3], ballong: [3], fyrv: [3], sol: [3] };
+const FRIT = { kil: 'Kilen fäster bara på de två raka sidorna, inte på sluttningen.', borr: 'Det går inte att fästa något på borrens spets.', slack: 'Det går inte att fästa något framför brandsläckarens munstycke.', flakt: 'Det går inte att fästa något där fläkten blåser.', paraply: 'Det går inte att fästa något ovanpå paraplyet.', ballong: 'Det går inte att fästa något ovanpå ballongerna.', fyrv: 'Det går inte att fästa något ovanpå raketerna.', sol: 'Det går inte att fästa något ovanpå solpanelen.' };
+const holds = (p, dx, dy) => !FRI[p.t] || !FRI[p.t].includes(((dx > 0 ? 0 : dx ? 2 : dy > 0 ? 1 : 3) - (PARTS[p.t].rot ? p.rot || 0 : 0) + 4) % 4);
+// Sitter a fast i b, som ligger åt hållet dx, dy? Båda sidorna måste hålla.
+const joins = (a, b, dx, dy) => holds(a, dx, dy) && holds(b, -dx, -dy);
+// Delarna som del i sitter ihop med.
+const links = (build, occ, i) => neighbours(build[i]).filter(([c, r, dx, dy]) => { const j = occ.get(key(c, r)); return j !== undefined && joins(build[i], build[j], dx, dy); }).map(([c, r]) => occ.get(key(c, r)));
 // Vad ett hjul sitter i, bästa fästet först: fjäder, sedan ovanifrån, från sidan, underifrån.
 function supports(build, occ, i) {
   const out = [];
   for (const [c, r, dx, dy] of neighbours(build[i])) {
     const j = occ.get(key(c, r));
-    if (j === undefined || PARTS[build[j].t].kind !== 'solid') continue;
+    if (j === undefined || PARTS[build[j].t].kind !== 'solid' || !joins(build[i], build[j], dx, dy)) continue;
     const rank = (build[j].t === 'fjader' ? 0 : 10) + (dy === -1 ? 0 : dx ? 1 : 2);
     out.push({ j, dx, dy, rank });
   }
@@ -303,9 +311,8 @@ function connected(build, alive) {
   const q = [s]; ok.add(s);
   while (q.length) {
     const i = q.pop();
-    for (const [c, r] of neighbours(build[i])) {
-      const j = occ.get(key(c, r));
-      if (j === undefined || ok.has(j) || (alive && !alive[j])) continue;
+    for (const j of links(build, occ, i)) {
+      if (ok.has(j) || (alive && !alive[j])) continue;
       ok.add(j);
       if (PARTS[build[j].t].kind === 'solid') q.push(j);
     }
@@ -335,7 +342,9 @@ function check(build) {
   else if (loose.length) msg = 'Röda delar sitter löst';
   else if (!build.some(p => PARTS[p.t].kind === 'wheel')) msg = 'Bygget behöver hjul';
   else if (!n('motor') && !n('slack') && !n('flakt')) msg = 'Bygget behöver en motor';
-  return { ok: !msg, msg, loose };
+  // Ligger en lös del mot en sida som inte håller? Då går det att säga varför.
+  let why = ''; if (loose.length) { const occ = occupancy(build); for (const i of loose) for (const [c, r, dx, dy] of neighbours(build[i])) { const j = occ.get(key(c, r)); if (why || j === undefined) continue; if (!holds(build[j], -dx, -dy)) why = FRIT[build[j].t]; else if (!holds(build[i], dx, dy)) why = FRIT[build[i].t]; } }
+  return { ok: !msg, msg, loose, why };
 }
 function summary(build, lvl) {
   let m = 0, x = 0, y = 0, e = 0, w = 0, fl = 0, li = 0; let rear = 99, front = -1, low = 0;
@@ -371,6 +380,6 @@ const knuff = l => (5 + 0.3 * l) * boost('fyrv', l, 'eff'), spel = l => (0.4 + 0
 const ELVL = 0.4; // så mycket mer energi per nivå
 
 G.MS = Object.assign(G.MS || {}, { CELL, COLS, ROWS, MAXLVL, GRID, REACH, reach, setGrid, floats, SPEC, SPECV, SPECLV, SPEC2, specs, boost, energyOf, lift, suck, hop, pedal, slide, knuff, spel, PARTS, ORDER, START_INV, START_BUILD, PAINTS, PLANETS, PLANET_ORDER,
-  gain, mirror, shift, upPrice: up, buyPrice: buy, cellsOf, headCells, occupancy, neighbours, supports, connected, fits, check, summary, motorPower, ELVL, key });
+  gain, mirror, shift, upPrice: up, buyPrice: buy, cellsOf, headCells, occupancy, neighbours, links, holds, FRI, FLIP, supports, connected, fits, check, summary, motorPower, ELVL, key });
 if (typeof module !== 'undefined') module.exports = G.MS;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

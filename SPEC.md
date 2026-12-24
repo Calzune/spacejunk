@@ -30,7 +30,7 @@ Allt ritas av kod. Det finns inga bildfiler från andra spel, och referensbilder
 
 ## 4. Delar
 
-30 delar, från badkar och bilbatteri till ballongknippe, domkraft och fyrverkeritårta. Högsta nivån börjar på 5 och blir 12 när alla världar är klara. Nya sorter **hittas i vrak**, fler av samma sort köps. På nivå 5 väljer man en **specialare** för delen, på nivå 10 får man båda.
+30 delar, från badkar och bilbatteri till ballongknippe, domkraft och fyrverkeritårta. Högsta nivån börjar på 5 och blir 12 när alla världar är klara. Nya sorter **hittas i vrak**, fler av samma sort köps. En del sidor går inte att fästa i: kilens sluttning, borrens spets, släckarens munstycke, fläktens luftstråle och ovansidan på paraply, ballonger, raketer och solpanel. På nivå 5 väljer man en **specialare** för delen, på nivå 10 får man båda.
 
 ## 5. Banor
 
