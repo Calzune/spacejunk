@@ -23,29 +23,34 @@
       <div id="slots" class="seg" role="group" aria-label="Sparade byggen"></div>
       <button id="undo" class="ib pl steelp" aria-label="Ångra"><svg viewBox="0 0 24 24"><use href="#i-undo"/></svg></button>
       <button id="paint" class="ib pl steelp" aria-label="Byt färg"><i></i></button>
+      <button id="toolB" class="ib pl steelp" aria-label="Flytta och spegla" aria-pressed="false"><svg viewBox="0 0 24 24"><use href="#i-move"/></svg></button>
       <span class="grow"></span>
+      <button id="toGoals" class="ib pl brass" aria-label="Uppdrag och samling"><svg viewBox="0 0 24 24"><use href="#i-cup"/></svg><em hidden></em></button>
       <button id="toMap" class="plate pl brass"><span id="mapName">Månen</span><svg viewBox="0 0 24 24"><use href="#i-next"/></svg></button>
       <button id="toSet" class="ib pl steelp" aria-label="Inställningar"><svg viewBox="0 0 24 24"><use href="#i-gear"/></svg></button>
     </header>
     <aside id="stats" class="pl screen"></aside>
+    <aside id="tools" class="pl screen" hidden><div><button id="mU" class="ib pl steelp" aria-label="Flytta upp"><svg viewBox="0 0 24 24" style="transform:rotate(-90deg)"><use href="#i-next"/></svg></button><button id="mL" class="ib pl steelp" aria-label="Flytta bakåt"><svg viewBox="0 0 24 24" style="transform:scaleX(-1)"><use href="#i-next"/></svg></button><button id="mM" class="ib pl brass" aria-label="Spegelvänd"><svg viewBox="0 0 24 24"><use href="#i-mirror"/></svg></button><button id="mR" class="ib pl steelp" aria-label="Flytta framåt"><svg viewBox="0 0 24 24"><use href="#i-next"/></svg></button><button id="mD" class="ib pl steelp" aria-label="Flytta ner"><svg viewBox="0 0 24 24" style="transform:rotate(90deg)"><use href="#i-next"/></svg></button></div><p>Flytta eller spegelvänd hela bygget</p></aside>
     <aside id="card" class="pl frame" hidden></aside>
-    <div id="side"><p id="warn"></p><button id="go" class="pl red">Kör</button></div>
+    <div id="side"><p id="warn"></p><button id="try" class="plate pl steelp">Provkör</button><button id="go" class="pl red">Kör</button></div>
     <div id="tray"><div id="strip"></div></div>
   </section>
 
   <section id="drive" class="scr" hidden>
     <div id="floats" aria-hidden="true"></div>
-    <div class="tl pl steel"><button id="pauseB" class="ib pl brass" aria-label="Paus"><svg viewBox="0 0 24 24"><use href="#i-pause"/></svg></button><button id="againB" class="ib pl brass" aria-label="Börja om"><svg viewBox="0 0 24 24"><use href="#i-again"/></svg></button>
-      <div class="meters"><div class="life"><svg viewBox="0 0 24 24"><use href="#i-heart"/></svg><i><b id="helm"></b></i></div><div class="life" id="cargo" hidden><svg viewBox="0 0 24 24"><use href="#i-fridge"/></svg><i><b id="cargoB"></b></i></div><div class="money"><svg viewBox="0 0 24 24"><use href="#i-nut"/></svg><b id="got">0</b></div></div></div>
+    <div class="tl pl steel"><button id="backB" class="plate pl brass"><svg viewBox="0 0 24 24" style="transform:scaleX(-1)"><use href="#i-next"/></svg>Verkstaden</button><button id="pauseB" class="ib pl brass" aria-label="Paus"><svg viewBox="0 0 24 24"><use href="#i-pause"/></svg></button><button id="againB" class="ib pl brass" aria-label="Börja om"><svg viewBox="0 0 24 24"><use href="#i-again"/></svg></button>
+      <div class="meters"><div class="life"><svg viewBox="0 0 24 24"><use href="#i-heart"/></svg><i><b id="helm"></b></i></div><div class="life" id="cargo" hidden><svg viewBox="0 0 24 24"><use href="#i-fridge"/></svg><i><b id="cargoB"></b></i></div><div class="money"><svg viewBox="0 0 24 24"><use href="#i-nut"/></svg><b id="got">0</b><b id="clock" hidden>0:00</b></div></div></div>
     <svg id="arc" viewBox="0 0 176 186" aria-label="Energi"></svg>
-    <button id="brake" class="pedal" aria-label="Broms och back"><svg class="ic" viewBox="0 0 24 24"><use href="#i-brake"/></svg></button>
+    <button id="brake" class="pedal" aria-label="Broms och back"><svg class="ic" viewBox="0 0 24 24"><use href="#i-brake"/></svg><i>Stopp</i></button>
     <button id="boost" class="pedal" hidden aria-label="Brandsläckare"><svg class="ic" viewBox="0 0 24 24"><use href="#i-ext"/></svg></button>
     <button id="gas" class="pedal" aria-label="Gas"><svg class="ic" viewBox="0 0 24 24"><use href="#i-gas"/></svg></button>
     <div id="dash"><svg id="dial" viewBox="0 0 100 100" aria-hidden="true"></svg><svg id="needle" viewBox="0 0 100 100" aria-hidden="true"></svg><div class="pl steel board"><div class="pl screen lcd"><canvas id="strip2"></canvas><p id="dist"><b>0</b><span> / <span id="dlen">600</span> m</span></p></div></div></div>
+    <div id="combo" hidden aria-live="polite"><b id="cN"></b><span id="cT"></span><em id="cP"></em><i id="cB"></i></div>
     <p id="toast" aria-live="polite"></p>
   </section>
 
   <section id="map" class="scr" hidden></section>
+  <section id="goals" class="scr" hidden></section>
   <section id="result" class="scr over" hidden></section>
   <section id="pause" class="scr over" hidden><div class="panel small pl frame"><h2>Paus</h2><button id="resume" class="cta pl brass">Fortsätt</button><button id="restart" class="plate pl steelp">Börja om</button><button id="giveup" class="plate pl steelp">Avsluta rundan</button></div></section>
   <section id="settings" class="scr over" hidden></section>
@@ -66,6 +71,11 @@
   <symbol id="i-brake" viewBox="0 0 24 24"><path d="M13 5 6 12l7 7M20 5l-7 7 7 7" class="ln"/></symbol>
   <symbol id="i-gas" viewBox="0 0 24 24"><path d="m11 5 7 7-7 7M4 5l7 7-7 7" class="ln"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10.5" rx="2" fill="currentColor"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10" class="ln"/></symbol>
+  <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 5.5 12 2.6l3 2.9M9 18.5l3 2.9 3-2.9M5.5 9 2.6 12l2.9 3M18.5 9l2.9 3-2.9 3" class="ln"/></symbol>
+  <symbol id="i-mirror" viewBox="0 0 24 24"><path d="M12 3v3M12 9v3M12 15v3M12 20.5v.5" class="ln"/><path d="M9 5.5 3 18h6zM15 5.5 21 18h-6z" fill="currentColor"/></symbol>
+  <symbol id="i-cup" viewBox="0 0 24 24"><path d="M7 3.5h10v6a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5H3.6c0 3.6 1 5.2 4 5.8M17 5h3.4c0 3.6-1 5.2-4 5.8M12 14.5V18M8 20.5h8" class="ln"/></symbol>
+  <symbol id="i-medal" viewBox="0 0 24 24"><path d="M7 1.8h4l2 6H9zM17 1.8h-4l-2 6h4z" fill="#e2453a" stroke="#1a0f1c" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="15.4" r="6.6" fill="currentColor" stroke="#1a0f1c" stroke-width="2"/><path d="m12 11.6 1.1 2.5 2.7.3-2 1.8.6 2.7-2.4-1.4-2.4 1.4.6-2.7-2-1.8 2.7-.3z" fill="#1a0f1c" opacity=".55"/></symbol>
+  <symbol id="i-bin" viewBox="0 0 24 24"><path d="M4 6.5h16M9 6V3.5h6V6M6.5 6.5 7.5 21h9l1-14.5M10.2 10.5v6.5M13.8 10.5v6.5" class="ln" stroke-width="2.4"/></symbol>
   <symbol id="i-ok" viewBox="0 0 24 24"><path d="m4 12.5 5.2 5.2L20 6.6" class="ln" stroke-width="3.4"/></symbol>
   <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 22V3h12l-3 4.5L18 12H6" class="ln" stroke-linejoin="round"/></symbol>
 </defs></svg>
@@ -74,6 +84,7 @@
 <script src="js/data.js"></script>
 <script src="js/track.js"></script>
 <script src="js/sim.js"></script>
+<script src="js/goals.js"></script>
 <script src="js/gfx.js"></script>
 <script src="js/parts3d.js"></script>
 <script src="js/world3d.js"></script>

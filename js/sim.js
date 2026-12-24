@@ -8,15 +8,15 @@ let EFF = 0.62;            // hur mycket av batteriet som blir rörelse
 const DIRS = [[1, 0], [0, -1], [-1, 0], [0, 1]]; // rot 0 höger, 1 ner, 2 vänster, 3 upp (y uppåt)
 
 class Run {
-  constructor({ build, planet, lvl = {}, track }) {
-    this.P = MS.PLANETS[planet]; this.planet = planet; this.track = track; this.lvl = lvl;
+  constructor({ build, planet, lvl = {}, track, have = [], free = false }) { // have: samlarsaker man redan har. free: provkörning, batteriet tar aldrig slut
+    this.free = free; this.P = MS.PLANETS[planet]; this.planet = planet; this.track = track; this.lvl = lvl;
     this.world = new pl.World({ gravity: V(0, -this.P.g) });
     this.t = 0; this.storm = 0; this.events = []; this.hits = []; this.loose = []; this.over = null; this.endT = 0;
-    this.st = { dist: 0, coins: 0, flips: 0, maxAir: 0, broken: 0, smashed: 0, regen: 0, maxV: 0, clean: true, dist250clean: false,
-      wheels: build.filter(p => PARTS[p.t].kind === 'wheel').length, studs: build.some(p => p.t === 'dubb'), cargo: false, bonus: 0 };
-    this.best = 0; this.bestT = 0; this.air = 0; this.spin = 0; this.lastA = 0; this.fuelOut = false; this.wreckGot = []; this.crash = 0;
+    this.st = { dist: 0, coins: 0, flips: 0, maxAir: 0, broken: 0, smashed: 0, regen: 0, maxV: 0, clean: true, dist250clean: false, cleanDist: 0,
+      wheels: build.filter(p => PARTS[p.t].kind === 'wheel').length, studs: build.some(p => p.t === 'dubb'), cargo: false, bonus: 0, nuts: 0, trick: 0, combo: 0, jump: 0, air: 0, time: 0 };
+    this.best = 0; this.bestT = 0; this.air = 0; this.spin = 0; this.lastA = 0; this.fuelOut = false; this.wreckGot = []; this.crash = 0; this.combo = 0; this.comboT = -99; this.stop = false;
     this._ground(); this._rover(build); this._events();
-    this.coins = track.coins.map(c => ({ ...c })); this.cells = track.cells.map(c => ({ ...c }));
+    this.coins = track.coins.map(c => ({ ...c })); this.cells = track.cells.map(c => ({ ...c })); this.finds = (track.finds || []).filter(f => !have.includes(f.i)).map(f => ({ ...f }));
     for (let i = 0; i < 20; i++) this.world.step(DT, 8, 3); // låt fjädringen sätta sig
     this.events.length = 0; this.hits.length = 0; for (const p of this.parts) p.hp = p.max; this.helmet = 100;
     this._snap();
@@ -141,6 +141,8 @@ class Run {
     const dead = !!this.over, gas = inp.gas && !dead, brk = inp.brake && !dead, has = this.E > 0, n = this.drive.length;
     // markkontakt
     let wg = 0; for (const p of this.wheels) { p.gr = this._touch(p.body); if (p.gr) wg++; } const cg = this._touch(ch); this.grounded = wg > 0 || cg; this.wheelsDown = wg;
+    // Med tomt batteri är bromsen en ren broms: hjulen låses tills man släpper, åt vilket håll bygget än rullar.
+    if (!brk) this.stop = false; else if (!has) this.stop = true;
     // hjul
     this.load = 0; this.charging = 0; const inv = 60, ang = ch.getAngle(), avel = ch.getAngularVelocity();
     const front = this.wheels.length ? this.wheels.reduce((a, b) => b.lx > a.lx ? b : a) : null;
@@ -149,6 +151,7 @@ class Run {
       const j = p.joint, w = j.getJointSpeed(), aw = Math.abs(w), r = p.d.r; let sp = 0, tq = 0.4;
       if (gas && has && this.pow) {
         sp = -p.d.vmax / r; tq = Math.min(this.tq, cap * r, this.pow / Math.max(aw, 3)) / n; if (!this.grounded) tq = Math.min(tq, 6);
+      } else if (this.stop) { sp = 0; tq = p.gr ? this.M * this.P.g * r * 0.95 / n : 4;
       } else if (brk) {
         if (vel.x > 0.9) { sp = 0; tq = this.M * this.P.g * r * 0.75 / n; if (!p.gr) tq = 4; }
         else if (has && this.pow) { sp = 6 / r; tq = Math.min(this.tq, this.pow / Math.max(aw, 3)) / n; if (!this.grounded) tq = Math.min(tq, 6); }
@@ -157,7 +160,7 @@ class Run {
       const mt = Math.abs(j.getMotorTorque(inv)), used = mt * aw, work = mt * Math.min(aw, Math.abs(vel.x) / r * 1.15);
       if (gas && has && this.pow) { this.E -= work * DT / EFF; this.load += used; }
       else if (brk && vel.x > 0.9 && p.gr) { const c = Math.min(used * 0.75, 2600 / n); if (this.E < this.cap) { this.E = Math.min(this.cap, this.E + c * DT); this.st.regen += c * DT; } this.charging += c; }
-      else if (brk && has && this.pow) this.E -= work * DT / EFF;
+      else if (brk && !this.stop && has && this.pow) this.E -= work * DT / EFF;
       j.setMotorSpeed(sp); j.setMaxMotorTorque(tq);
     }
     if (!dead) this.E -= (gas ? 330 : 130) * DT;
@@ -172,7 +175,7 @@ class Run {
     // luftkontroll
     const I = ch.getInertia(), av = ch.getAngularVelocity();
     if (!this.grounded) {
-      const pow = 1.5 + Math.min(3, this.gyro) * 2.2 * (1 + 0.18 * this.gyroL), dir = (gas ? 1 : 0) - (brk ? 1 : 0);
+      const pow = 1.5 + Math.min(3, this.gyro) * 2.2 * (1 + 0.18 * this.gyroL), dir = (gas ? 1 : 0) - (brk && !this.stop ? 1 : 0);
       if (dir && Math.abs(av) < 5.5) ch.applyTorque(I * pow * dir * 1.6, true); else if (!dir && this.gyro) ch.applyTorque(-I * av * 2.2 * Math.min(2, this.gyro), true);
     }
     // storm
@@ -181,7 +184,7 @@ class Run {
     this.drilling = false;
     for (const p of this.drills) { const [dx, dy] = DIRS[p.rot], q = ch.getWorldPoint(V(p.lx + dx * 0.5, p.ly + dy * 0.5)); p.spin = has;
       for (const k of this.blocks) if (!k.dead && Math.abs(q.x - k.x) < k.w / 2 + 0.22 && q.y > k.y - 0.3 && q.y < k.y + k.h + 0.2 && has) { k.hp -= 260 * (1 + 0.25 * p.L) * DT; this.E -= 400 * DT; this.drilling = true; this.drillAt = q; if (k.hp <= 0) this.hits.push({ smash: k, x: k.x, y: q.y, vn: 0, clean: true }); } }
-    if (this.E < 0) this.E = 0;
+    if (this.free) this.E = this.cap; if (this.E < 0) this.E = 0;
 
     this.world.step(DT, 8, 3); this._after(dead);
   }
@@ -197,25 +200,26 @@ class Run {
         if (!h.clean) { const v = ch.getLinearVelocity(); ch.setLinearVelocity(V(v.x * 0.8, v.y)); if (h.part) this._hurt(h.part, h.part.t === 'borr' ? 0 : h.part.t === 'kil' ? 8 : 26, h.x, h.y); else this.helmet -= 55; }
         continue;
       }
-      if (h.head) { const d = (h.vn - 1.6) * 34; if (d > 0 && !dead) { this.helmet -= d; this.crash = 1; this.events.push({ k: 'head', x: h.x, y: h.y, d }); } continue; }
+      if (h.head) { const d = (h.vn - 1.6) * 34; if (d > 0 && !dead) { this.helmet -= d; this.crash = 1; this.miss(); this.events.push({ k: 'head', x: h.x, y: h.y, d }); } continue; }
       const p = h.part; if (!p || !p.alive || p.cool > 0) continue;
       if (h.vn > 1.2) this.events.push({ k: 'bump', x: h.x, y: h.y, v: h.vn, w: p.d.kind !== 'solid' });
       const th = p.d.th * (p.soft ? 1.45 + 0.08 * this.l('fjader') : 1) * (p.on ? 1 : 0.6), over = h.vn - th;
-      if (over > 0) { const d = over * 30; p.cool = 0.12; this.crash = Math.max(this.crash, Math.min(1, d / 80)); this._hurt(p, d, h.x, h.y); if (p.on && p.d.kind === 'solid') for (const o of this.parts) if (o !== p && o.alive && o.on && o.d.kind === 'solid' && Math.abs(o.lx - p.lx) + Math.abs(o.ly - p.ly) < C * 1.55) this._hurt(o, d * 0.3, h.x, h.y); }
+      if (over > 0) { const d = over * 30; p.cool = 0.12; this.crash = Math.max(this.crash, Math.min(1, d / 80)); if (d > 14) this.miss(); this._hurt(p, d, h.x, h.y); if (p.on && p.d.kind === 'solid') for (const o of this.parts) if (o !== p && o.alive && o.on && o.d.kind === 'solid' && Math.abs(o.lx - p.lx) + Math.abs(o.ly - p.ly) < C * 1.55) this._hurt(o, d * 0.3, h.x, h.y); }
     }
     // plocka upp
     const near = (o, m) => { if (Math.abs(o.x - pos.x) > 5) return false; const q = ch.getLocalPoint(V(o.x, o.y)); for (const p of this.parts) if (p.alive && p.on) { if (Math.abs(q.x - p.lx) < p.d.w * C / 2 + m && Math.abs(q.y - p.ly) < p.d.h * C / 2 + m) return true; } return false; };
     if (!this.over) {
-      for (const c of this.coins) if (!c.got && near(c, 0.32)) { c.got = true; this.st.coins += 2 * P.mult; this.events.push({ k: 'coin', x: c.x, y: c.y }); }
+      for (const c of this.coins) if (!c.got && near(c, 0.32)) { c.got = true; this.st.nuts++; this.st.coins += 2 * P.mult; this.events.push({ k: 'coin', x: c.x, y: c.y }); }
       for (const c of this.cells) if (!c.got && near(c, 0.4)) { c.got = true; this.E = Math.min(this.cap, this.E + this.P.cell * 1000); this.events.push({ k: 'cell', x: c.x, y: c.y }); }
+      for (const c of this.finds) if (!c.got && near(c, 0.42)) { c.got = true; this.events.push({ k: 'find', i: c.i, x: c.x, y: c.y }); }
       this.track.wrecks.forEach((w, i) => { if (pos.x > w && !this.wreckGot.includes(i)) { this.wreckGot.push(i); this.events.push({ k: 'wreck', i, x: w }); } });
     }
     // sträcka, luft och volter
-    const s = this.st, a = ch.getAngle(); if (!this.over && pos.x > s.dist) { s.dist = pos.x; if (s.dist >= 250 && s.clean) s.dist250clean = true; }
+    const s = this.st, a = ch.getAngle(); if (!this.over && pos.x > s.dist) { s.dist = pos.x; if (s.clean) s.cleanDist = pos.x; if (s.dist >= 250 && s.clean) s.dist250clean = true; }
     if (!this.over) { s.maxV = Math.max(s.maxV, vel.x); s.cargo = this.parts.some(p => p.d.cargo && p.alive && p.on); }
     if (pos.x > this.best + 0.3) { this.best = pos.x; this.bestT = this.t; }
-    if (!this.grounded) { this.air += DT; this.spin += a - this.lastA; if (this.air > s.maxAir && !this.over) s.maxAir = this.air; }
-    else { const f = Math.floor((Math.abs(this.spin) + 1.1) / 6.283); if (f > 0 && !this.over && this.wheelsDown) { s.flips += f; s.bonus += 25 * f * P.mult; this.E = Math.min(this.cap, this.E + this.cap * 0.12 * f); this.events.push({ k: 'flip', n: f, x: pos.x, y: pos.y }); } if (this.air > 0.9) this.events.push({ k: 'land', air: this.air }); this.air = 0; this.spin = 0; }
+    if (!this.grounded) { if (!this.air) this.jx = pos.x; this.air += DT; this.spin += a - this.lastA; if (!this.over) { s.air += DT; if (this.air > s.maxAir) s.maxAir = this.air; } }
+    else { if (this.air > 0.25) this._land(a, pos); this.air = 0; this.spin = 0; }
     this.lastA = a;
     for (const o of this.loose) o.t += DT;
     if (this.loose.length > 14) { const o = this.loose.shift(); this._drop(o); }
@@ -224,15 +228,23 @@ class Run {
     if (!this.over) {
       const v = Math.hypot(vel.x, vel.y), idle = this.t - this.bestT; this.still = v < 0.25 && Math.abs(ch.getAngularVelocity()) < 0.3 ? (this.still || 0) + DT : 0;
       const canMove = this.E > 0 && ((this.pow && this.drive.some(p => p.gr)) || this.rockets.length);
+      const halt = this.stop && v < 0.35; this.halt = halt ? (this.halt || 0) + DT : 0;
       if (pos.x >= this.track.len) this._end('goal');
       else if (this.helmet <= 0) { this.helmet = 0; this._end('helmet'); }
-      else if (this.E <= 0 && (this.still > 1.2 || idle > 6)) this._end('energy');
+      else if ((this.E <= 0 && (this.still > 1.2 || idle > 6)) || this.halt > (this.E < this.cap * 0.06 ? 0.45 : 1.6)) this._end('energy');
       else if (!canMove && this.still > 2.6) this._end('stuck');
       else if (pos.y < this.track.hAt(pos.x) - 12) this._end('stuck');
     } else this.endT += DT;
   }
+  // Landning: volter, långhopp och snygga landningar ger poäng. Flera konster i rad utan krasch ger kombo.
+  _land(a, pos) {
+    const s = this.st, P = this.P, f = Math.floor((Math.abs(this.spin) + 1.1) / 6.283), len = pos.x - this.jx, sl = Math.atan2(this.track.hAt(pos.x + 0.6) - this.track.hAt(pos.x - 0.6), 1.2), off = Math.abs(Math.atan2(Math.sin(a - sl), Math.cos(a - sl))); if (this.air > 0.9) this.events.push({ k: 'land', air: this.air, x: pos.x, y: pos.y }); if (this.over || !this.wheelsDown || off > 1.2) return;
+    s.jump = Math.max(s.jump, len); let pts = 0; if (f > 0) { s.flips += f; pts += 25 * f; this.E = Math.min(this.cap, this.E + this.cap * 0.12 * f); } const far = this.air > 1.1 && len > 9; if (far) pts += Math.round(len * 0.5); if (!pts) return; const soft = off < 0.2; if (soft) pts += 5;
+    this.combo = this.t - this.comboT < 6.5 ? this.combo + 1 : 1; this.comboT = this.t; s.combo = Math.max(s.combo, this.combo); pts = Math.round(pts * (1 + 0.5 * Math.min(4, this.combo - 1))); s.trick += pts; s.bonus += pts * P.mult; this.events.push({ k: 'trick', f, len: far ? len : 0, soft, pts: Math.round(pts * P.mult), c: this.combo, x: pos.x, y: pos.y });
+  }
+  miss() { if (this.combo > 1 && this.t - this.comboT < 6.5) this.events.push({ k: 'miss' }); this.combo = 0; this.comboT = -99; }
   _drop(o) { for (const p of this.parts) if (p.body === o.body) { p.alive = false; p.body = null; p.gone = true; } this.world.destroyBody(o.body); }
-  _end(why) { this.over = why; this.events.push({ k: 'over', why }); }
+  _end(why) { this.over = why; this.st.time = this.t; this.events.push({ k: 'over', why }); }
   quit() { if (!this.over) this._end('quit'); }
 
   _snap() { const f = b => { const p = b.getPosition(); b._o = [p.x, p.y, b.getAngle()]; }; f(this.chassis); for (const p of this.wheels) f(p.body); for (const l of this.loose) f(l.body); for (const r of this.rocks) f(r.body); }
@@ -240,7 +252,7 @@ class Run {
   // Vad rundan gav. best = tidigare rekord på planeten.
   reward(best) {
     const m = this.P.mult, d = Math.floor(this.st.dist), rows = [['Sträcka', Math.round(d * m)], ['Upplockat', Math.round(this.st.coins)]], fresh = Math.max(0, d - Math.floor(best || 0));
-    if (fresh) rows.push(['Ny mark', Math.round(fresh * 2 * m)]); if (this.st.bonus) rows.push(['Volter och kross', Math.round(this.st.bonus)]);
+    if (fresh) rows.push(['Ny mark', Math.round(fresh * 2 * m)]); if (this.st.bonus) rows.push(['Konster och kross', Math.round(this.st.bonus)]);
     return { rows, sum: rows.reduce((s, r) => s + r[1], 0) };
   }
 }

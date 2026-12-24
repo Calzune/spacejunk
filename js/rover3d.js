@@ -15,13 +15,14 @@ function flame(a = '#ffd860', b = '#ff4a10') { const m = flameM(a, b), g = new T
 function power(e, t = 0, chg = false) { const [r, g, b] = MS.ui.segC(e), low = e < 0.22; X.U.en.value.set(e, chg ? 1.25 + 0.45 * Math.sin(t * 11) : low ? 0.75 + 0.55 * Math.sin(t * 9) : 1); X.U.enC.value.setRGB(r / 255, g / 255, b / 255, T.SRGBColorSpace); }
 
 class Rover3D {
-  constructor(scene, run, paint) {
+  constructor(scene, run, paint, hat) {
     this.scene = scene; this.run = run; this.g = new T.Group(); scene.add(this.g); P3.paint(paint); this.dir = springs(run.build); this.m = new Map(); this.wheel = new Map(); this.arms = new Map(); this.jets = []; this.pipes = [];
-    for (const p of run.parts) this.build(p); const s = run.parts.find(p => p.t === 'stol'); this.driver = P3.driver(); this.m.get(s).add(this.driver);
+    for (const p of run.parts) this.build(p); const s = this.seat = run.parts.find(p => p.t === 'stol'); this.wear(hat);
     for (const w of run.wheels) if (!w.ski) { const a = new T.Group(), k = MS.world3d.kitGroup('arm', q => { for (const z of [-0.15, 0.15]) { q.cyl('steel2', 0.045, 0.045, 0.62, [0, 0.69, z], undefined, { n: 10 }); q.cyl('chrome', 0.026, 0.026, 1, [0, 0.5, z], undefined, { n: 8 }); } }), ax = MS.world3d.kitGroup('axle' + (w.t === 'grov' ? 2 : 1), q => { q.z('steel', 0.035, 0.035, 0.76, [0, 0, 0], { n: 10 }); q.box('brass', 0.12, 0.13, 0.42, [0, 0, 0], undefined, { r: 0.03 }); }); a.add(k); scene.add(a, ax); this.arms.set(w, { a: k, g: a, ax }); }
     // ljuskägla
     this.beam = new T.Mesh(beamG, X.glow({ blending: T.AdditiveBlending, uniforms: { k: { value: 1 } }, vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'varying vec2 u; uniform float k; void main(){ float y = abs(u.y - 0.5) * 2.0, w = 0.1 + u.x * 0.75; float a = smoothstep(w, w * 0.2, y) * pow(1.0 - u.x, 1.8); gl_FragColor = vec4(vec3(1.0, 0.86, 0.55) * a * 0.42 * k, 1.0); }' })); this.beam.position.set(0.69, 0.05, 0.12); this.beam.rotation.z = -0.06; this.beam.renderOrder = 9; this.m.get(s).add(this.beam);
   }
+  wear(hat) { if (this.driver) this.driver.parent.remove(this.driver); this.driver = P3.driver(hat); this.m.get(this.seat).add(this.driver); }
   dmg(p) { const k = p.hp / p.max; return k < 0.36 ? 2 : k < 0.72 ? 1 : 0; }
   build(p) {
     const old = this.m.get(p), d = this.dmg(p), o = P3.make(p.t, d); o.userData.d = d; if (old) { for (const c of [...old.children]) if (c === this.driver || c === this.beam || c.userData.k) o.add(c); old.parent.remove(old); } const solid = p.d.kind === 'solid';

@@ -51,7 +51,10 @@ const PAINTS = {
   rosa:   { name: 'Rosa', a: '#f285a2', b: '#b94f70' },
   kobolt: { name: 'Kobolt', a: '#4a79ea', b: '#2b4aa8' },
   gradde: { name: 'Grädde', a: '#f3e6c6', b: '#c1a878' },
-  sot:    { name: 'Sot', a: '#5b566b', b: '#353143' }
+  sot:    { name: 'Sot', a: '#5b566b', b: '#353143' },
+  plommon:{ name: 'Plommon', a: '#9a5ad8', b: '#5f3194' },
+  lime:   { name: 'Lime', a: '#a5d63f', b: '#6b9420' },
+  koppar: { name: 'Koppar', a: '#d9783c', b: '#93481c' }
 };
 
 // Uppdragen prövas efter varje runda. s = rundans statistik.
@@ -64,7 +67,7 @@ const PLANETS = {
       { id: 'a', text: 'Frakta kylskåpet 200 meter', pay: 300, test: s => s.cargo && s.dist >= 200 },
       { id: 'b', text: 'Nå 250 meter utan att tappa en del', pay: 300, test: s => s.dist250clean },
       { id: 'c', text: 'Gör två volter i samma runda', pay: 400, test: s => s.flips >= 2 }],
-    paint: 'senap'
+    paint: 'senap', medals: { tid: [0, 90, 75], konst: [60, 150, 300], mutt: [50, 75, 95] }, set: 'plommon'
   },
   mars: {
     name: 'Mars', g: 6.5, len: 900, cell: 26, mult: 1.5, surf: 'sand', seed: 21, d0: 0.3, d1: 0.85, need: 'moon',
@@ -75,7 +78,7 @@ const PLANETS = {
       { id: 'a', text: 'Frakta kylskåpet 400 meter', pay: 900, test: s => s.cargo && s.dist >= 400 },
       { id: 'b', text: 'Nå 350 meter med högst två hjul', pay: 900, test: s => s.wheels <= 2 && s.dist >= 350 },
       { id: 'c', text: 'Sväva i två sekunder', pay: 700, test: s => s.maxAir >= 2 }],
-    paint: 'rosa'
+    paint: 'rosa', medals: { tid: [0, 140, 118], konst: [50, 110, 200], mutt: [50, 75, 95] }, set: 'lime'
   },
   europa: {
     name: 'Europa', g: 3.5, len: 1200, cell: 20, mult: 2, surf: 'is', seed: 5, d0: 0.4, d1: 0.95, need: 'mars',
@@ -85,7 +88,7 @@ const PLANETS = {
       { id: 'a', text: 'Frakta kylskåpet 600 meter', pay: 2000, test: s => s.cargo && s.dist >= 600 },
       { id: 'b', text: 'Nå 500 meter utan dubbdäck', pay: 2000, test: s => !s.studs && s.dist >= 500 },
       { id: 'c', text: 'Krossa 12 ispelare i samma runda', pay: 1500, test: s => s.smashed >= 12 }],
-    paint: 'kobolt'
+    paint: 'kobolt', medals: { tid: [0, 200, 165], konst: [150, 350, 600], mutt: [50, 75, 95] }, set: 'koppar'
   }
 };
 const PLANET_ORDER = ['moon', 'mars', 'europa'];
@@ -178,10 +181,21 @@ function summary(build, lvl) {
   // climb: hur branta backar bygget klarar innan det stegrar sig (1 = ungefär 45 grader)
   return { mass: m, cx: mx, cy: my, energy: e, power: w, rear, front, climb: front > -1 ? Math.max(0, (mx - rear) / Math.max(0.5, low - my)) : 0, nose: front > -1 && mx > front - 0.25 };
 }
+// Vad en uppgradering ger: [vad, nu, sedan]. Samma formler som i sim.js.
+function gain(t, l, surf = 'sten', build = [], lvl = {}) {
+  const d = PARTS[t], out = [], n = (v, k = 0) => v.toFixed(k).replace('.', ','), row = (name, f, k = 0, u = '') => out.push([name, n(f(l), k) + u, n(f(l + 1), k) + u]), whole = (name, key, div, u, k = 0) => { if (!build.some(p => p.t === t)) return; const a = summary(build, lvl)[key], b = summary(build, { ...lvl, [t]: l + 1 })[key]; out.push([name, n(a / div, k) + u, n(b / div, k) + u]); };
+  if (d.energy) { row('Energi', x => d.energy * (1 + ELVL * x), 1); whole('I hela bygget', 'energy', 1, ''); } if (t === 'motor') { row('Kraft', x => motorPower(x) / 1000, 1, ' kW'); whole('I hela bygget', 'power', 1000, ' kW', 1); }
+  if (d.grip) row(surf === 'is' ? 'Fäste på is' : surf === 'sand' ? 'Fäste i sand' : 'Fäste på sten', x => d.grip[surf] * (1 + 0.06 * x) * 100); if (t === 'skida') row('Friktion', x => 3.5 * (1 - 0.12 * x), 1); if (t === 'svang') row('Vridkraft i luften', x => 100 * (1 + 0.18 * x), 0, ' %');
+  if (t === 'slack') { row('Knuff', x => 420 * (1 + 0.12 * x), 0, ' N'); row('Drar energi', x => 3 * (1 - 0.06 * x), 1); } if (t === 'borr') row('Borrfart', x => 100 * (1 + 0.25 * x), 0, ' %'); if (t === 'fjader') row('Tål landning', x => 100 * (1.45 + 0.08 * x), 0, ' %'); if (out.length < 2) row('Tålighet', x => d.hp * (1 + 0.2 * x)); return out.slice(0, 2);
+}
+// Hela bygget spegelvänt eller flyttat. null om det inte får plats.
+const FLIP = { kil: [3, 2, 1, 0], slack: [2, 1, 0, 3], borr: [2, 1, 0, 3] };
+const mirror = b => b.map(p => ({ ...p, c: COLS - p.c - PARTS[p.t].w, rot: FLIP[p.t] ? FLIP[p.t][p.rot || 0] : p.rot || 0 }));
+const shift = (b, dc, dr) => { const q = b.map(p => ({ ...p, c: p.c + dc, r: p.r + dr })); return q.every(p => p.c >= 0 && p.r >= (p.t === 'stol' ? 1 : 0) && p.c + PARTS[p.t].w <= COLS && p.r + PARTS[p.t].h <= ROWS) ? q : null; };
 const motorPower = l => 2000 * (1 + 0.13 * l);
 const ELVL = 0.4; // så mycket mer energi per nivå
 
 G.MS = Object.assign(G.MS || {}, { CELL, COLS, ROWS, MAXLVL, PARTS, ORDER, START_INV, START_BUILD, PAINTS, PLANETS, PLANET_ORDER,
-  upPrice: up, buyPrice: buy, cellsOf, headCells, occupancy, neighbours, supports, connected, fits, check, summary, motorPower, ELVL, key });
+  gain, mirror, shift, upPrice: up, buyPrice: buy, cellsOf, headCells, occupancy, neighbours, supports, connected, fits, check, summary, motorPower, ELVL, key });
 if (typeof module !== 'undefined') module.exports = G.MS;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

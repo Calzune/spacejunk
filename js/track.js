@@ -4,7 +4,8 @@
 const MS = G.MS;
 function rng(s) { s = (s * 7919 + 13) >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
-function makeTrack(id, seed, len) {
+// plan: egen lista med former, för provbanan i verkstaden.
+function makeTrack(id, seed, len, plan) {
   const P = MS.PLANETS[id], R = rng(seed || P.seed); len = len || P.len;
   const pts = [[-9, 8], [-8.4, 0]]; let x = -8.4, y = 0;
   const put = (nx, ny) => { pts.push([nx, ny]); x = nx; y = ny; };
@@ -22,8 +23,8 @@ function makeTrack(id, seed, len) {
     crack(d) { const w = 1 + 1.3 * d; flat(4); cracks.push([x, w]); put(x + 0.15, y - 2.6); put(x + w - 0.3, y); put(x + 0.15, y + 2.6); flat(4); }
   };
   const pool = { moon: ['roll', 'roll', 'crater', 'crater', 'kick', 'climb', 'wash', 'drop'], mars: ['roll', 'climb', 'climb', 'steps', 'kick', 'drop', 'wash', 'crater'], europa: ['roll', 'roll', 'climb', 'crack', 'crack', 'kick', 'drop', 'crater'] }[id];
-  flat(15); S.roll(0); flat(3);
-  const stops = [0.25, 0.5, 0.75, 1].map(f => len * f), wrecks = []; let last = '';
+  if (plan) { flat(14); for (const [s, d] of plan) { S[s](d); flat(3.5); } flat(6); len = x; } else { flat(15); S.roll(0); flat(3); }
+  const stops = plan ? [] : [0.25, 0.5, 0.75, 1].map(f => len * f), wrecks = []; let last = '';
   for (let k = 0; k < stops.length; k++) {
     while (x < stops[k] - 34) {
       const d = P.d0 + (P.d1 - P.d0) * (x / len);
@@ -34,7 +35,7 @@ function makeTrack(id, seed, len) {
     const rest = stops[k] - 8 - x; if (rest > 4) { const h = Math.min(1.6, rest * 0.12); ease(rest / 2, h); ease(rest / 2, -h); } else if (rest > 0) flat(rest);
     flat(16); if (k < 3) wrecks.push(stops[k]);
   }
-  for (let i = 0; i < 4; i++) S.roll(0.3);
+  if (plan) flat(60); else for (let i = 0; i < 4; i++) S.roll(0.3);
   put(x + 0.5, y + 9);
 
   const hAt = X => { let a = 0, b = pts.length - 1; if (X <= pts[0][0]) return pts[0][1]; if (X >= pts[b][0]) return pts[b][1]; while (b - a > 1) { const m = (a + b) >> 1; if (pts[m][0] <= X) a = m; else b = m; } const p = pts[a], q = pts[b]; return q[0] === p[0] ? q[1] : p[1] + (q[1] - p[1]) * (X - p[0]) / (q[0] - p[0]); };
@@ -42,7 +43,7 @@ function makeTrack(id, seed, len) {
   const calm = X => Math.abs(hAt(X + 1.2) - hAt(X - 1.2)) < 0.4 && !nearStop(X) && !nearCrack(X) && !kicks.some(k => X > k - 9 && X < k + 14);
 
   const run = X => calm(X) && hAt(X) - hAt(X - 10) < 1.3 && hAt(X) - hAt(X - 5) < 0.8; // block får bara stå där man hinner ta fart
-  const coins = [], cells = [], blocks = [], rocks = [];
+  const coins = [], cells = [], blocks = [], rocks = [], finds = []; if (plan) { if (id !== 'moon') blocks.push({ x: len - 6, y: hAt(len - 6), w: 0.55, h: 1.7, hp: 100, tough: id === 'mars' ? 430 : 360, v: 0.5 }); return { id, seed: 0, len, pts, hAt, wrecks, coins, cells, blocks, rocks, finds, storms: [], kicks, cracks }; }
   for (let X = 14; X < len - 6; X += 20 + R() * 12) { const n = 4 + Math.floor(R() * 3), arc = R() < 0.4 ? 1.1 : 0; for (let i = 0; i < n; i++) { const cx = X + i * 1.3; coins.push({ x: cx, y: hAt(cx) + 0.85 + arc * Math.sin(Math.PI * (i + 0.5) / n) }); } }
   for (const k of kicks) for (let i = 0; i < 5; i++) coins.push({ x: k + 1 + i * 1.5, y: hAt(k) + 1.3 + Math.sin(Math.PI * (i + 1) / 6) * 0.9 });
   for (let X = 95; X < len - 30; X += 118 + R() * 24) { let c = X; while (nearStop(c) || nearCrack(c)) c += 3; cells.push({ x: c, y: hAt(c) + 1.05 }); }
@@ -51,14 +52,17 @@ function makeTrack(id, seed, len) {
   if (id !== 'europa') for (let X = 60; X < len - 20; X += 55 + R() * 40) { let c = X; while (c < X + 26 && !calm(c)) c += 1; if (calm(c)) for (let i = 0; i < 3; i++) rocks.push({ x: c + i * 0.55, y: hAt(c + i * 0.55) + 0.3, r: 0.14 + R() * 0.12, v: R() }); }
   const storms = (P.storms || []).map(s => [s[0] * len, s[1] * len]);
   coins.sort((a, b) => a.x - b.x);
-  return { id, seed: seed || P.seed, len, pts, hAt, wrecks, coins, cells, blocks, rocks, storms, kicks, cracks };
+  // Samlarsaker: fyra per bana, högt upp. De syns från marken men nås bara med ett hopp eller ett högt bygge.
+  const F = rng((seed || P.seed) * 31 + 5); for (let i = 0; i < 4; i++) { const c = len * (0.13 + 0.22 * i) + F() * len * 0.09, k = kicks.filter(q => Math.abs(q - c) < 45 && !nearStop(q + 5) && !finds.some(f => Math.abs(f.x - q) < 25)).sort((a, b) => Math.abs(a - c) - Math.abs(b - c))[0]; if (k) finds.push({ i, x: k + 5.2, y: hAt(k) + (id === 'mars' ? 2.2 : 2.6) }); else { let b = c; for (let q = c - 14; q < c + 14; q += 0.5) if (!nearStop(q) && hAt(q) > hAt(b)) b = q; finds.push({ i, x: b, y: hAt(b) + 2.3 }); } }
+  return { id, seed: seed || P.seed, len, pts, hAt, wrecks, coins, cells, blocks, rocks, finds, storms, kicks, cracks };
 }
+const testTrack = id => { const t = makeTrack(id, 1, 0, [['wash', 0.2], ['roll', 0.4], ['kick', 0.25], ['climb', 0.35], ['steps', 0.5], ['crater', 0.5]]); t.len = Math.floor(t.len); t.finds = []; t.wrecks = []; return t; };
 // Dagens bana: ny varje dag, samma för alla.
 function daily(date) {
   const n = date.getFullYear() * 372 + date.getMonth() * 31 + date.getDate();
   const id = MS.PLANET_ORDER[n % 3];
   return { key: date.getFullYear() + '-' + (date.getMonth() + 1) + '-' + date.getDate(), id, seed: 1000 + n };
 }
-Object.assign(MS, { rng, makeTrack, daily });
+Object.assign(MS, { rng, makeTrack, testTrack, daily });
 if (typeof module !== 'undefined') module.exports = MS;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
