@@ -201,7 +201,7 @@ const PLANETS = {
     paint: 'korall', medals: { tid: [0, 290, 240], konst: [200, 450, 800], mutt: [50, 70, 90] }, set: 'parlemor'
   },
   klock: {
-    name: 'Klockverket', g: 4.6, air: 0.8, len: 2000, cell: 22, mult: 5, surf: 'sten', seed: 42, d0: 0.45, d1: 1, need: 'ocea',
+    name: 'Klockverket', g: 4.6, air: 0.8, len: 2000, cell: 14, mult: 5, surf: 'sten', seed: 42, d0: 0.45, d1: 1, need: 'ocea',
     tag: 'Kugghjul, pendlar och hissar',
     wrecks: [{ t: 'dom' }, { t: 'kugg' }, { paint: 'arg' }],
     missions: [
@@ -211,7 +211,7 @@ const PLANETS = {
     paint: 'massing', medals: { tid: [0, 330, 275], konst: [150, 350, 650], mutt: [50, 70, 90] }, set: 'mahogny'
   },
   virvel: {
-    name: 'Virveln', g: 4.8, air: 0.5, sun: 0.7, len: 2200, cell: 10, mult: 6, surf: 'sten', seed: 77, d0: 0.6, d1: 1.12, need: 'klock',
+    name: 'Virveln', g: 4.8, air: 0.5, sun: 0.7, len: 2200, cell: 8, mult: 6, surf: 'sten', seed: 77, d0: 0.6, d1: 1.12, need: 'klock',
     tag: 'Svart hål, portaler och knäpp tyngdkraft',
     wrecks: [{ t: 'mikro' }, { t: 'cykel' }, { paint: 'norrsken' }],
     missions: [

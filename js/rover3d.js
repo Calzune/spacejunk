@@ -16,7 +16,7 @@ function power(e, t = 0, chg = false) { const [r, g, b] = MS.ui.segC(e), low = e
 
 class Rover3D {
   constructor(scene, run, paint, look = {}) {
-    this.scene = scene; this.run = run; this.g = new T.Group(); scene.add(this.g); P3.paint(paint, look.skick || 'org'); this.fanA = 0; this.op = 0; this.pedA = 0; this.ext = 0; this.sway = 0; this.dir = springs(run.build); this.m = new Map(); this.wheel = new Map(); this.arms = new Map(); this.jets = []; this.pipes = [];
+    this.scene = scene; this.run = run; this.g = new T.Group(); scene.add(this.g); P3.paint(paint, look.skick || 'org'); P3.mark(look.emblem, look.nr); this.fanA = 0; this.op = 0; this.pedA = 0; this.ext = 0; this.sway = 0; this.dir = springs(run.build); this.m = new Map(); this.wheel = new Map(); this.arms = new Map(); this.jets = []; this.pipes = [];
     for (const p of run.parts) this.build(p); const s = this.seat = run.parts.find(p => p.t === 'stol'); this.wear(look);
     for (const w of run.wheels) if (!w.ski) { const a = new T.Group(), k = MS.world3d.kitGroup('arm', q => { for (const z of [-0.15, 0.15]) { q.cyl('steel2', 0.045, 0.045, 0.62, [0, 0.69, z], undefined, { n: 10 }); q.cyl('chrome', 0.026, 0.026, 1, [0, 0.5, z], undefined, { n: 8 }); } }), ax = MS.world3d.kitGroup('axle' + (w.t === 'grov' ? 2 : 1), q => { q.z('steel', 0.035, 0.035, 0.76, [0, 0, 0], { n: 10 }); q.box('brass', 0.12, 0.13, 0.42, [0, 0, 0], undefined, { r: 0.03 }); }); a.add(k); scene.add(a, ax); this.arms.set(w, { a: k, g: a, ax }); }
     // ljuskägla
