@@ -1,0 +1,10 @@
+<!DOCTYPE html><meta charset="utf-8"><link rel="stylesheet" href="../css/fonts.css"><style>body{margin:0;background:#a98a94}</style><canvas id="c"></canvas>
+<script src="../lib/three.min.js"></script><script src="../js/data.js"></script><script src="../js/track.js"></script><script src="../js/gfx.js"></script><script src="../js/parts3d.js"></script>
+<script>
+(async () => { await document.fonts.load('20px Stencil'); const X = MS.gfx, T = THREE, P = MS.parts3d; X.init(document.getElementById('c')); X.setQ(+(new URLSearchParams(location.search).get('q') || 2)); X.size(1400, 760); P.paint('mint');
+ const s = new T.Scene(); s.background = new T.Color('#b98c86'); s.environment = X.env('moon'); s.environmentIntensity = .8; const k = new T.DirectionalLight('#fff0d8', 3.6); k.position.set(-3, 5, 5); k.castShadow = true; k.shadow.mapSize.set(2048, 2048); Object.assign(k.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4 }); k.shadow.bias = -.0006; k.shadow.normalBias = .02; const r = new T.DirectionalLight('#8fb8ff', 1.6); r.position.set(4, 2, -4); s.add(k, r, new T.HemisphereLight('#cfc8ff', '#7a4a4a', 1));
+ const cam = new T.PerspectiveCamera(30, 1400 / 760, 1, 100); cam.position.set(.6, 1.1, 7.8); cam.lookAt(0, 0, 0);
+ const L = [['stol', -2.7, .95], ['ram', -1.6, 1], ['kil', -.8, 1], ['batteri', 0, 1], ['motor', .85, .95], ['svang', 1.75, 1], ['last', 2.75, .8], ['latt', -2.9, -.6], ['grov', -1.85, -.7], ['dubb', -.8, -.6], ['skida', .1, -.6], ['fjader', .95, -.6], ['slack', 1.85, -.7], ['borr', 2.7, -.7]];
+ for (const [t, x, y] of L) { const g = P.make(t, +(new URLSearchParams(location.search).get('d') || 0)); g.position.set(x, y, 0); s.add(g); if (t === 'stol') { const d = P.driver(); P.poseDriver(d, { t: 1, speed: 6 }); g.add(d); } }
+ const t0 = performance.now(); X.render(s, cam, { ink: 1 }); console.log('ritade', X.r.info.render.triangles, X.r.info.render.calls, Math.round(performance.now() - t0)); window.READY = 1; })();
+</script>

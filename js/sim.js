@@ -11,7 +11,7 @@ class Run {
   constructor({ build, planet, lvl = {}, track }) {
     this.P = MS.PLANETS[planet]; this.planet = planet; this.track = track; this.lvl = lvl;
     this.world = new pl.World({ gravity: V(0, -this.P.g) });
-    this.t = 0; this.events = []; this.hits = []; this.loose = []; this.over = null; this.endT = 0;
+    this.t = 0; this.storm = 0; this.events = []; this.hits = []; this.loose = []; this.over = null; this.endT = 0;
     this.st = { dist: 0, coins: 0, flips: 0, maxAir: 0, broken: 0, smashed: 0, regen: 0, maxV: 0, clean: true, dist250clean: false,
       wheels: build.filter(p => PARTS[p.t].kind === 'wheel').length, studs: build.some(p => p.t === 'dubb'), cargo: false, bonus: 0 };
     this.best = 0; this.bestT = 0; this.air = 0; this.spin = 0; this.lastA = 0; this.fuelOut = false; this.wreckGot = []; this.crash = 0;
